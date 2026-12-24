@@ -1,4 +1,4 @@
-import config from './config.js';
+import config from './config.js?v=2';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,
   collection, doc, getDoc, setDoc, deleteDoc, onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';

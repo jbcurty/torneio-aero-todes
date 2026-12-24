@@ -86,8 +86,8 @@ dialog{border:0;border-radius:8px;padding:20px;width:min(94vw,440px);background:
 <div class="row" id="sdr"><label for="sd">Morte súbita</label><select id="sd"></select></div>
 <p id="err" role="alert"></p>
 <div class="row"><button class="main">Salvar</button><button type="button" id="cancel">Cancelar</button><button type="button" id="clear">Apagar placar</button></div></form></dialog>
-<script>window.backend=import('./backend.js').then(m=>m.default)</script>
-<script>{
+<script>window.backend=import('./backend.js?v=2').then(m=>m.default)</script>
+<script>(()=>{'use strict';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 // Cópia dos dados para quem abre sem login: {date:'24/12', players:[], results:{}, config:{groups:1}}
 const SNAP=null;
@@ -194,7 +194,7 @@ $('t-lancar').onclick=async e=>{const d=e.target.closest('button')?.dataset;if(!
  if(d.off){sel=null;return render()}
  if(d.del){const k=d.del,o=R[k],ref=db.doc('results/'+k);busy=true;if(await save(()=>ref.delete())){sel=null;say('Placar apagado.',()=>ref.set(o))}busy=false;return render()}
  if(d.e&&PT()){const r=R[d.e];sel={k:d.e,w:r[outcome(r).win]};render();return $('todo').scrollIntoView({block:'center'})}
- if(!PT())return open(e);
+ if(!PT())return editar(e);
  if(d.w){sel={k:d.k,w:d.w};return render()}
  if(d.n!==undefined&&sel){const m=games().l.find(m=>m.k===sel.k),o=R[sel.k],n=+d.n,k=sel.k,A=sel.w===m.a,ref=db.doc('results/'+k);busy=true;
   if(await save(()=>ref.set({a:m.a,b:m.b,q:[{a:A?12:n,b:A?n:12}],sd:null}))){const w=nm(sel.w),z=nm(A?m.b:m.a);sel=null;say(`${w} 12 x ${n} ${z}`,()=>o?ref.set(o):ref.delete())}busy=false;render()}};
@@ -218,7 +218,7 @@ $('plist').onclick=e=>{const p=P.find(p=>p.id===e.target.dataset.x);if(!p)return
  save(()=>ref.delete()).then(ok=>ok&&say(p.name+' foi removido.',()=>ref.set(body)))};
 $('undo').onclick=async()=>{const u=undo;if(u&&await save(u))say('Desfeito.')};
 $('qs').innerHTML=[1,2,3,4].map(n=>`<div class="q"><span>Quarto ${n}</span>${['a','b'].map(s=>`<input id="q${n}${s}" type="number" inputmode="numeric" min="0" max="99" aria-label="Quarto ${n}, jogador ${s==='a'?1:2}">`).join('')}</div>`).join('');
-function open(e){const d=e.target.dataset;if(!d.k)return;const r=R[d.k],ok=r&&key(r.a,r.b)===key(d.a,d.b);cur={k:d.k,a:ok?r.a:d.a,b:ok?r.b:d.b};
+function editar(e){const d=e.target.dataset;if(!d.k)return;const r=R[d.k],ok=r&&key(r.a,r.b)===key(d.a,d.b);cur={k:d.k,a:ok?r.a:d.a,b:ok?r.b:d.b};
  $('na').textContent=nm(cur.a);$('nb').textContent=nm(cur.b);$('sd').innerHTML=`<option value="">Não teve</option><option value="a">${esc(nm(cur.a))} venceu</option><option value="b">${esc(nm(cur.b))} venceu</option>`;
  for(let i=0;i<4;i++)for(const s of'ab')$('q'+(i+1)+s).value=ok?r.q[i]?.[s]??'':'';
  $('sd').value=ok?r.sd||'':'';const po=pool(d.k)||PT();$('dt').textContent=PT()?'Placar do jogo':'Placar por quarto';$('qs').querySelector('span').textContent=PT()?'Pontos':'Quarto 1';$('sdr').hidden=po;[...$('qs').children].forEach((x,i)=>x.hidden=po&&i>=NQ());$('err').textContent='';$('clear').hidden=!ok;$('dlg').showModal()}
@@ -248,12 +248,12 @@ function offline(t){if(SNAP){P=SNAP.players;R=SNAP.results;C=SNAP.config;G=C.gro
 (async()=>{let ok=false;const timer=setTimeout(()=>{if(!ok)offline('Ainda sem resposta. Verifique a internet.')},10000);
  let be;try{be=await window.backend}catch(e){clearTimeout(timer);console.error(e);return offline(e?.message==='config'?'Falta preencher o arquivo config.js.':'Não foi possível carregar o placar.')}
  db=be.db;be.onUser(u=>{can=u.org;$('login').textContent=u.email?'Sair':'Entrar como organizador';$('conta').textContent=!u.email?'':u.org?`Conectado como ${u.email}.`:`${u.email} não está na lista de organizadores.`;if(ok)render();else show()});
- $('login').onclick=()=>be.toggle().catch(e=>{console.error(e);say(e?.code==='auth/popup-closed-by-user'?'Login cancelado.':'O login não abriu. Use o Chrome ou o Safari, fora do WhatsApp.')});
+ $('login').onclick=()=>be.toggle().catch(e=>{console.error(e);say(e?.code==='auth/popup-closed-by-user'?'Login cancelado.':e?.code==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Permita pop-ups neste site e tente de novo.':`O login falhou (${e?.code||'erro na página'}). Se abriu pelo WhatsApp, use o Chrome ou o Safari.`)});
  const got=new Set(),sub=(n,f)=>db.collection(n).onSnapshot(s=>{f(s.docs);if(!s.metadata.fromCache||s.size)got.add(n);if(got.size===3||(got.has('players')&&got.has('results'))){ok=true;clearTimeout(timer);render()}},()=>{clearTimeout(timer);can=false;ok?(render(),say('Conexão perdida. Recarregue para atualizar.')):offline('Não foi possível carregar o placar.')});
  sub('players',d=>P=d.map(x=>({...x.data(),id:x.id})).sort((a,b)=>a.t-b.t));
  sub('results',d=>R=Object.fromEntries(d.map(x=>[x.id,x.data()])));
  sub('config',d=>{C={groups:1,...d.find(x=>x.id==='main')?.data()};G=[2,4].includes(C.groups)?C.groups:1})})();
 show();
-}</script>
+})()</script>
 
 </body></html>
