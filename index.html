@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torneio Aero Todes</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Ranking, jogos e mata-mata do Torneio Aero Todes.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d100b);--ink:light-dark(#2a1510,#fbeee8);--soft:light-dark(#6f4b3e,#d3b3a6);--line:light-dark(#e6d3ca,#4a2d22);--pan:light-dark(#f8ece6,#2c1811);--clay:light-dark(#a8441f,#f09a73);--fill:#a8441f;--wall:#561f10;--ball:#dff04a;--on:#2a1510}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+.w{padding-inline:max(16px,calc((100vw - 1040px)/2))}
+h1,h2{font-stretch:75%;font-weight:800;line-height:1.05;margin:0}h2{font-size:32px;margin-bottom:14px}h3{font-size:18px;margin:0 0 8px}
+p{margin:8px 0;max-width:65ch;color:var(--soft)}small{font-size:14px;color:var(--soft)}
+button,input,select{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--soft);padding:0 14px;background:var(--bg);color:inherit}
+button{cursor:pointer;font-weight:600}.main{background:var(--fill);color:#fff;border-color:var(--fill)}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}button:disabled,select:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;background:var(--wall);color:#fff;height:clamp(260px,34vw,340px);overflow:hidden;padding-top:26px}
+header svg{position:absolute;left:0;bottom:0;width:100%;height:72%}header>div{position:relative}.mini header{height:128px}.mini header svg{display:none}@media(max-width:600px){header{height:270px;padding-top:20px}header svg{height:58%}nav a{padding-inline:11px}}
+h1{font-size:clamp(38px,8vw,52px)}#status{color:#fff;margin:6px 0 10px;font-weight:600}
+#bar{height:6px;width:min(100%,320px);background:#ffffff38;border-radius:3px}#bar i{display:block;height:100%;width:0;background:var(--ball);border-radius:3px}
+nav{position:sticky;top:0;z-index:2;background:var(--fill);display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:13px 14px 10px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--ball)}nav a:focus-visible{outline-color:var(--ball);outline-offset:-4px}
+main{padding-block:26px 110px;min-height:60vh}
+</style>
+<header class="w"><svg viewBox="0 100 1200 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<path d="M0 128H1200V400H0Z" fill="#a8441f"/><path d="M430 142H770L1052 360H148Z" fill="#bd5a31"/>
+<g fill="none" stroke="#fff" stroke-width="4"><path d="M430 142H770M430 142L148 360M770 142L1052 360M472 142L262 360M728 142L938 360M447 168H753M332 288H868M600 168V288"/></g>
+<path d="M330 172H870V214H330Z" fill="#2a1510" opacity=".45"/><path d="M345 172V214M375 172V214M405 172V214M435 172V214M465 172V214M495 172V214M525 172V214M555 172V214M585 172V214M615 172V214M645 172V214M675 172V214M705 172V214M735 172V214M765 172V214M795 172V214M825 172V214M855 172V214M330 186H870M330 200H870" stroke="#fff" stroke-opacity=".28"/>
+<path d="M326 171H874" stroke="#fff" stroke-width="7"/><path d="M328 166V222M872 166V222" stroke="#2a1510" stroke-width="7"/>
+<ellipse cx="722" cy="262" rx="19" ry="6" fill="#561f10"/><circle cx="712" cy="232" r="17" fill="#dff04a"/><path d="M699 221q11 9 7 26M725 221q-9 10 -3 24" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+<div><h1>Torneio Aero Todes</h1><p id="status" role="status">Carregando o placar…</p><div id="bar" aria-hidden="true"><i></i></div></div></header>
+<nav class="w" id="nav" aria-label="Seções"><a href="#ranking">Ranking</a><a href="#lancar" hidden>Lançar</a><a href="#jogos">Jogos</a><a href="#mata-mata">Mata-mata</a><a href="#jogadores" hidden>Organizar</a><a href="#regras">Regras</a></nav>
+<main class="w">
+<style>
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:14px;font-weight:600;color:var(--soft)}
+th,td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:right}td{font-size:17px}
+th:first-child,td:first-child{text-align:center;width:44px}th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:anywhere}td:nth-child(2){font-weight:700}
+td i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal;font-weight:800}.up i{background:var(--ball);color:var(--on)}.cut td{border-bottom:3px solid var(--clay)}
+td.pt{font-size:22px;font-weight:800;color:var(--clay)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 44px}
+@media(max-width:600px){th,td{padding:10px 4px}th{font-size:13px}td{font-size:16px}}
+</style>
+<section id="t-ranking"><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
+<style>
+.slots{display:grid;gap:22px}.slot{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px}.slot>b{font-size:22px;font-weight:800;font-stretch:75%;color:var(--clay);padding-top:6px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.m{background:var(--pan);border-radius:8px;padding:10px 14px}.p{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:3px 0}.p span{overflow-wrap:anywhere}.p b{font-size:20px;min-width:26px;text-align:right}
+.p.v span{font-weight:800}.p.v b{background:var(--ball);color:var(--on);border-radius:4px;text-align:center;padding:0 5px}.p.tbd span{color:var(--soft)}
+@media(max-width:600px){.slot{grid-template-columns:1fr;gap:4px}}
+</style>
+<section id="t-jogos" hidden><h2>Jogos</h2><div class="row" style="margin:0 0 6px"><label for="who">Mostrar</label><select id="who"></select></div><p id="info"></p><div id="games" class="slots"></div><div class="row"><button id="copyg" class="main" hidden>Copiar grade para o WhatsApp</button></div></section>
+<style>#ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px}.rd{display:flex;flex-direction:column;gap:14px}.rd>div{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}.fin .m{background:var(--fill);color:#fff}.fin small,.fin .tbd span{color:#ffe3d6}</style>
+<section id="t-mata-mata" hidden><h2>Mata-mata</h2><div id="ko"></div></section>
+<style>
+#todo{display:grid;gap:14px}.e{border:1px solid var(--line);border-radius:10px;padding:14px}.e.on{border:2px solid var(--clay)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.vs button{min-height:64px;font-size:18px;overflow-wrap:anywhere;padding:6px 10px;background:var(--pan);border-color:transparent}.vs button[aria-pressed=true]{background:var(--ball);color:var(--on)}
+.num{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.num button{min-height:54px;font-size:20px;font-weight:800;padding:0}.num .is{background:var(--ball);color:var(--on)}
+details{margin-top:26px}summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px}.dn{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.dn span{flex:1;overflow-wrap:anywhere}
+</style>
+<section id="t-lancar" hidden><h2>Lançar placar</h2><p id="hint"></p><div id="todo"></div><details id="dd"><summary id="ds"></summary><div id="done"></div></details></section>
+<style>#plist{margin-top:10px}#plist div{display:flex;gap:8px;padding:5px 0}#plist input{flex:1;font-weight:600}#name{flex:1 1 200px}#add{margin-top:0}</style>
+<section id="t-jogadores" hidden><h2>Jogadores</h2>
+<form class="row" id="add"><input id="name" maxlength="30" required placeholder="Nome do jogador" aria-label="Nome do jogador"><button class="main" id="addb">Adicionar</button></form><div id="plist"></div>
+<h2 style="margin-top:36px">Formato</h2>
+<div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados.</p>
+<h2 style="margin-top:36px">Cópia de segurança</h2><p>A cópia guarda jogadores, sorteio, formato e placares. Só é possível restaurar com a lista de jogadores vazia.</p><div class="row"><button id="exp">Baixar cópia</button><button id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json" hidden></div></section>
+<section id="t-regras" hidden><h2>Regras</h2>
+<style>.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 44px}.cols h3{margin-top:20px}</style>
+<div class="cols" data-m="pts" hidden>
+<div><h3>Jogo</h3><p>Chegou a 12 pontos, acabou. Não precisa abrir dois de vantagem. Em 11 a 11, o próximo ponto decide.</p><h3>Saque</h3><p>Um ponto de saque para cada jogador, alternando. Não há segundo saque: errou, o ponto é do adversário. Cada jogador troca de lado a cada saque seu: o primeiro da direita, o seguinte da esquerda, e assim por diante.</p><h3>Net</h3><p>Vale: se o saque tocar na rede e cair na área, o ponto segue.</p></div>
+<div><h3>Ranking</h3><p>Cada jogador leva para a tabela os pontos que fez no jogo. Quem perde de 12 a 9 soma 9. Não há bônus por vitória.</p><h3>Desempate</h3><p>Saldo de pontos, depois número de vitórias e sorteio.</p><h3>Mata-mata</h3><p>Os oito primeiros vão às quartas: 1º contra 8º, 4º contra 5º, 2º contra 7º e 3º contra 6º. Perdeu, saiu.</p></div></div><div class="cols" data-m="uts">
+<div><h3>Quartos</h3><p>Quatro quartos de <span id="qm">4</span> minutos, contados ponto a ponto como no tie-break. Quem vence três quartos leva o jogo.</p><p data-s="1" hidden><span id="nqt"></span> na tabela única. A regra dos três quartos vale só na semifinal e na final.</p><h3>Fim do quarto</h3><p>Esgotado o tempo, quem está na frente precisa de mais um ponto. Quem está atrás precisa empatar sem perder nenhum e então disputar um ponto decisivo. Empate no fim do tempo também vai para o ponto decisivo.</p><h3>Morte súbita</h3><p>Em 2 a 2, vence quem ganhar dois pontos seguidos.<span data-s="1" hidden> Só na semifinal e na final.</span></p></div>
+<div><h3>Saque</h3><p>Dois pontos para cada um, alternando. Só existe um saque por ponto: errou, perdeu o ponto.</p><h3>Carta bônus</h3><p>Uma por jogador em cada quarto, só no tempo normal. O próximo ponto vale 3 para quem usou.<span data-s="1" hidden> Só na semifinal e na final.</span></p><h3>Desempate no ranking</h3><p data-s="1" hidden>Soma de pontos, depois saldo de pontos, quartos vencidos e sorteio.</p><p data-s="0">Vitórias, depois jogos disputados. Dois empatados: confronto direto. Três ou mais: saldo de quartos, saldo de pontos e sorteio.</p></div></div></section>
+<footer class="row" style="margin-top:48px"><button id="login">Entrar como organizador</button><small id="conta"></small></footer></main>
+<style>
+#toast{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);display:flex;gap:14px;align-items:center;background:#2a1510;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:8px 16px;min-height:52px}#undo{background:var(--ball);color:var(--on);border:0}
+dialog{border:0;border-radius:8px;padding:20px;width:min(94vw,440px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1d100bb8}dialog h2{font-size:26px}.q{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;overflow-wrap:anywhere}.q input{width:100%;text-align:center;font-weight:700}#err{color:var(--clay);min-height:24px}
+</style><div id="toast" hidden><span id="msg" role="status"></span><button id="undo" hidden>Desfazer</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="res"><h2 id="dt">Placar por quarto</h2>
+<div class="q"><span></span><b id="na"></b><b id="nb"></b></div><div id="qs"></div>
+<div class="row" id="sdr"><label for="sd">Morte súbita</label><select id="sd"></select></div>
+<p id="err" role="alert"></p>
+<div class="row"><button class="main">Salvar</button><button type="button" id="cancel">Cancelar</button><button type="button" id="clear">Apagar placar</button></div></form></dialog>
+<script>window.backend=import('./backend.js').then(m=>m.default)</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// Cópia dos dados para quem abre sem login: {date:'24/12', players:[], results:{}, config:{groups:1}}
+const SNAP=null;
+let P=[],R={},G=1,C={groups:1},db=null,can=false,cur=null,undo=null;
+const nm=id=>P.find(p=>p.id===id)?.name??'?',key=(a,b)=>[a,b].sort().join('_'),sg=n=>n>0?'+'+n:''+n;
+function outcome(r){let a=0,b=0,pa=0,pb=0;for(const x of r.q){x.a>x.b?a++:b++;pa+=x.a;pb+=x.b}return{a,b,pa,pb,win:a===b?r.sd:a>b?'a':'b'}}
+const GL='ABCD',ls=()=>[...GL.slice(0,G)],grps=()=>G>1?ls().map((g,i)=>P.filter(p=>(ls().includes(p.g)?p.g:'A')===g)):[P];
+const small=()=>G>1?ls().map(g=>[P.filter(p=>p.g===g).length,g]).sort((a,b)=>a[0]-b[0])[0][1]:'A';
+function rounds(ps){const l=ps.map(p=>p.id);if(l.length<2)return[];if(l.length%2)l.push(null);const n=l.length,out=[];
+ for(let r=0;r<n-1;r++){const g=[];for(let i=0;i<n/2;i++){const a=l[i],b=l[n-1-i];if(a&&b)g.push([a,b])}out.push(g);l.splice(1,0,l.pop())}return out}
+const SUM=()=>!!C.sum&&G===1,PT=()=>SUM()&&!!C.pts,MM=()=>C.mm||10,NQ=()=>PT()?1:SUM()?C.nq||4:4,pool=k=>SUM()&&k.includes('_');
+// Tabela única: cada um enfrenta os vizinhos na ordem do sorteio, então todos jogam o mesmo número de partidas.
+function pairs(ps){const k=C.games||4,n=ps.length;if(!SUM()||k>=n-1)return rounds(ps).flat();
+ const l=[...ps].sort((a,b)=>(a.o??a.t)-(b.o??b.t)).map(p=>p.id),out=[];for(let d=1;d<=k/2;d++)for(let i=0;i<n;i++)out.push([l[i],l[(i+d)%n]]);return out}
+function sumTable(ps){const t=Object.fromEntries(ps.map(p=>[p.id,{id:p.id,name:p.name,j:0,pf:0,pd:0,qw:0}]));
+ for(const[a,b]of pairs(ps)){const r=R[key(a,b)];if(!r)continue;const o=outcome(r),A=t[r.a],B=t[r.b];if(!A||!B)continue;
+  A.j++;B.j++;A.pf+=o.pa;B.pf+=o.pb;A.pd+=o.pa-o.pb;B.pd+=o.pb-o.pa;A.qw+=o.a;B.qw+=o.b}
+ return Object.values(t).sort((x,y)=>y.pf-x.pf||y.pd-x.pd||y.qw-x.qw||x.name.localeCompare(y.name,'pt'))}
+function table(ps){if(SUM())return sumTable(ps);const t=Object.fromEntries(ps.map(p=>[p.id,{id:p.id,name:p.name,w:0,l:0,qd:0,pd:0,j:0}]));
+ for(const[a,b]of pairs(ps)){const r=R[key(a,b)];if(!r)continue;const o=outcome(r),A=t[r.a],B=t[r.b];if(!A||!B)continue;
+  A.j++;B.j++;A.qd+=o.a-o.b;B.qd+=o.b-o.a;A.pd+=o.pa-o.pb;B.pd+=o.pb-o.pa;o.win==='a'?(A.w++,B.l++):(B.w++,A.l++)}
+ const m=new Map();for(const x of Object.values(t)){const k=x.w*1000+x.j;m.set(k,[...(m.get(k)||[]),x])}
+ return[...m].sort((x,y)=>y[0]-x[0]).flatMap(([,g])=>g.sort((x,y)=>{if(g.length===2){const r=R[key(x.id,y.id)];if(r)return r[outcome(r).win]===x.id?-1:1}
+  return y.qd-x.qd||y.pd-x.pd||x.name.localeCompare(y.name,'pt')}))}
+function bracket(){const gs=grps(),ts=gs.map(table),done=gs.every(g=>g.length>1&&pairs(g).every(([a,b])=>R[key(a,b)]));
+ const pos=(g,i)=>done?ts[g][i]?.id:null,lab=(g,i)=>`${i+1}º ${G>1?'do grupo '+GL[g]:'colocado'}`;
+ const mk=(id,t,x,y,lx,ly)=>{const r=R[id],ok=x&&y&&r&&r.a===x&&r.b===y;return{id,t,a:x,b:y,la:lx,lb:ly,r:ok?r:null}};
+ const win=g=>g.r?g.r[outcome(g.r).win]:null;
+ if(G===1&&P.length<4)return P.length<2?[]:[mk('final','Final',pos(0,0),pos(0,1),lab(0,0),lab(0,1))];
+ if(G>1&&gs.some(g=>g.length<2))return[];
+ if(G===4&&C.direct){const s1=mk('sf1','Semifinal 1',pos(0,0),pos(2,0),lab(0,0),lab(2,0)),s2=mk('sf2','Semifinal 2',pos(1,0),pos(3,0),lab(1,0),lab(3,0));
+  return[s1,s2,mk('final','Final',win(s1),win(s2),'Vencedor da semi 1','Vencedor da semi 2')]}
+ const top8=PT()&&P.length>=8;
+ if(G===4||top8){const q=(top8?[[0,0,0,7],[0,3,0,4],[0,1,0,6],[0,2,0,5]]:[[0,0,1,1],[2,0,3,1],[1,0,0,1],[3,0,2,1]]).map(([g,i,h,j],n)=>mk('qf'+(n+1),'Quarta de final '+(n+1),pos(g,i),pos(h,j),lab(g,i),lab(h,j)));
+  const w=n=>'Vencedor da quarta '+n,s1=mk('sf1','Semifinal 1',win(q[0]),win(q[1]),w(1),w(2)),s2=mk('sf2','Semifinal 2',win(q[2]),win(q[3]),w(3),w(4));
+  return[...q,s1,s2,mk('final','Final',win(s1),win(s2),'Vencedor da semi 1','Vencedor da semi 2')]}
+ const s=G===2?[[0,0,1,1],[1,0,0,1]]:[[0,0,0,3],[0,1,0,2]];
+ const sf=s.map(([g,i,h,j],n)=>mk('sf'+(n+1),'Semifinal '+(n+1),pos(g,i),pos(h,j),lab(g,i),lab(h,j)));
+ return[...sf,mk('final','Final',win(sf[0]),win(sf[1]),'Vencedor da semi 1','Vencedor da semi 2')]}
+const QM=()=>C.q||4,NC=()=>C.courts||2,ST=()=>C.start??360,slot=()=>PT()?MM()+3:NQ()*(QM()+1)+2,kslot=()=>PT()?MM()+3:4*QM()+6;
+const tm=m=>{return String(Math.floor(m/60)%24).padStart(2,'0')+'h'+String(m%60).padStart(2,'0')},hm=i=>tm(ST()+i*slot());
+let memo={};
+// Grade: sorteios com semente fixa, para todos verem a mesma. Prioriza menos horários e depois menos jogos seguidos.
+function plan(){const ms=grps().flatMap((g,i)=>pairs(g).map(([a,b])=>({a,b,g:i}))),nc=NC(),k=nc+'|'+ms.map(m=>key(m.a,m.b)).join();
+ if(memo.k===k)return memo.v;let seed=7,best=null,bs=1e9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let t=0;t<(ms.length>40?150:1500);t++){let left=ms.map(m=>[rnd(),m]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);const out=[],last={},cnt={};let c=0;
+  for(const m of ms){cnt[m.a]=(cnt[m.a]||0)+1;cnt[m.b]=(cnt[m.b]||0)+1}
+  while(left.length){const i=out.length,row=[],busy=new Set();
+   while(row.length<nc){let p=null,ps=-1e9;for(const m of left){if(busy.has(m.a)||busy.has(m.b))continue;
+     const v=cnt[m.a]+cnt[m.b]-(last[m.a]===i-1?3:0)-(last[m.b]===i-1?3:0);if(v>ps){ps=v;p=m}}
+    if(!p)break;left=left.filter(m=>m!==p);row.push(p);busy.add(p.a).add(p.b)}
+   for(const m of row)for(const x of[m.a,m.b]){if(last[x]===i-1)c++;last[x]=i;cnt[x]--}out.push(row)}
+  const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}
+ memo={k,v:best||[]};return memo.v}
+function koPlan(b){let i=0;const z=ST()+plan().length*slot();const o={};for(const p of['qf','sf','final']){const g=b.filter(x=>x.id.startsWith(p));g.forEach((x,n)=>o[x.id]={h:tm(z+(i+Math.floor(n/NC()))*kslot()),c:n%NC()+1});i+=Math.ceil(g.length/NC())}return{o,end:tm(z+i*kslot())}}
+let tab='ranking',who='',sel=null,ready=false,tt;
+const EDIT=['lancar','jogadores'];
+function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',EDIT.includes(tab));
+ for(const a of $('nav').children){const k=a.hash.slice(1);a.hidden=EDIT.includes(k)&&!can;$('t-'+k).hidden=k!==tab;if(k===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',()=>{show();const n=$('nav');if(scrollY>n.offsetTop)scrollTo(0,n.previousElementSibling.offsetHeight);n.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})});
+// Placar na ordem pedida (a, b), qualquer que seja a ordem em que foi salvo
+function score(id,a,r){if(!r)return null;const o=outcome(r),pt=pool(id)||PT(),f=r.a!==a;let x=pt?o.pa:o.a,y=pt?o.pb:o.b,w=pt?(x>y?'a':x<y?'b':''):o.win;if(f){[x,y]=[y,x];w=w==='a'?'b':w==='b'?'a':''}
+ return{x,y,w,q:PT()?'':r.q.map(q=>f?q.b+'-'+q.a:q.a+'-'+q.b).join(', ')+(r.sd?' e morte súbita':'')}}
+function box(id,a,b,r,t,la,lb){const s=score(id,a,r),p=(i,l,n,v)=>`<div class="p ${v?'v':''} ${i?'':'tbd'}"><span>${esc(i?nm(i):l)}</span>${s?`<b>${n}</b>`:''}</div>`;
+ return`<div class="m"><small>${t}</small>${p(a,la,s?.x,s?.w==='a')}${p(b,lb,s?.y,s?.w==='b')}${s?.q?`<small>${s.q}</small>`:''}</div>`}
+function games(){const b=bracket(),kp=koPlan(b),l=[];plan().forEach((row,i)=>row.forEach((m,c)=>l.push({k:key(m.a,m.b),a:m.a,b:m.b,h:hm(i),c:c+1,t:G>1?'Grupo '+GL[m.g]:'',r:R[key(m.a,m.b)]})));
+ for(const g of b)l.push({k:g.id,a:g.a,b:g.b,h:kp.o[g.id].h,c:kp.o[g.id].c,t:g.t,r:g.r,la:g.la,lb:g.lb,ko:1});return{l,b,end:kp.end}}
+const where=m=>`${m.h}, quadra ${m.c}${m.t?', '+m.t.toLowerCase():''}`;
+function entry(m,first){const on=sel?.k===m.k,ids=esc(m.k);
+ if(!PT())return`<div class="e ${first?'on':''}"><small>${where(m)}</small><div class="row" style="margin-top:4px"><b style="flex:1">${esc(nm(m.a))} x ${esc(nm(m.b))}</b><button class="main" id="l-${ids}" data-k="${ids}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">${m.r?'Editar':'Lançar'}</button></div></div>`;
+ const old=m.r&&score(m.k,m.a,m.r),lose=on&&sel.w?(sel.w===m.a?m.b:m.a):null,was=old?Math.min(old.x,old.y):-1;
+ return`<div class="e ${on||first?'on':''}"><small>${where(m)}</small><div class="vs">${[m.a,m.b].map((p,i)=>`<button id="w-${ids}-${i}" data-k="${ids}" data-w="${esc(p)}" aria-pressed="${on&&sel.w===p}">${esc(nm(p))}</button>`).join('')}</div>${lose?`<p>${esc(nm(sel.w))} fez 12. Quantos pontos fez <b>${esc(nm(lose))}</b>?</p><div class="num">${[...Array(12).keys()].map(n=>`<button id="n-${ids}-${n}" data-k="${ids}" data-n="${n}" class="${n===was?'is':''}">${n}</button>`).join('')}</div>`:''}${on?`<div class="row"><button data-off="1">Cancelar</button>${m.r?`<button data-del="${ids}">Apagar placar</button>`:''}</div>`:''}</div>`}
+function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b,end}=games(),f=b.find(g=>g.id==='final'),champ=f?.r&&f.r[outcome(f.r).win];
+ const all=l.filter(m=>!m.ko),n=l.filter(m=>m.r).length;
+ $('status').textContent=champ?`Campeão: ${nm(champ)}`:P.length?`${n} de ${l.length} jogos, término às ${end}`:'O torneio ainda não tem jogadores.';
+ $('bar').firstChild.style.width=(l.length?100*n/l.length:0)+'%';show();
+ const cut=PT()&&P.length>=8?8:G===4&&C.direct?1:G>1?2:P.length<4?2:4,S=SUM();
+ $('rank').innerHTML=P.length?`<div class="${G>1?'two':''}">`+gs.map((g,i)=>`<div>${G>1?`<h3>Grupo ${GL[i]}</h3>`:''}<table><thead><tr><th>#</th><th>Jogador</th>${(S?['J',...(PT()?['V']:[]),'Saldo','Pontos']:['V','D','Quartos','Pontos']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,j)=>`<tr class="${j<cut?'up':''} ${j===cut-1&&g.length>cut?'cut':''}"><td><i>${j+1}</i></td><td>${esc(x.name)}</td>${S?`<td>${x.j}</td>${PT()?`<td>${x.qw}</td>`:''}<td>${sg(x.pd)}</td><td class="pt">${x.pf}</td>`:`<td>${x.w}</td><td>${x.l}</td><td>${sg(x.qd)}</td><td>${sg(x.pd)}</td>`}</tr>`).join('')}</tbody></table></div>`).join('')+`</div><p>${S?`${PT()?'J: jogos. V: vitórias. ':'J: jogos. '}Os ${cut} primeiros vão ao mata-mata.`:'V: vitórias. D: derrotas. Quartos e pontos: saldo. Os destacados vão à fase final.'}</p>`
+  :`<p>${can?'Cadastre os jogadores na aba Organizar. Os jogos são montados sozinhos.':'Assim que o organizador cadastrar os jogadores, o ranking aparece aqui.'}</p>`;
+ $('copy').hidden=!P.length;const open=l.filter(m=>!m.r&&m.a&&m.b),nx=open.slice(0,NC());
+ $('next').innerHTML=nx.length?`<h2 style="margin-top:34px">Próximos jogos</h2><div class="ms">${nx.map(m=>box(m.k,m.a,m.b,null,where(m))).join('')}</div>`:'';
+ if(who&&!P.some(p=>p.id===who))who='';
+ $('who').innerHTML='<option value="">Todos os jogadores</option>'+[...P].sort((x,y)=>x.name.localeCompare(y.name,'pt')).map(p=>`<option value="${esc(p.id)}" ${p.id===who?'selected':''}>${esc(p.name)}</option>`).join('');
+ const hs=[...new Set(all.map(m=>m.h))];
+ $('info').textContent=`${NC()===1?'1 quadra':NC()+' quadras'}, ${PT()?`jogos até 12 pontos, cerca de ${MM()} minutos cada`:`${NQ()===1?'jogos de um quarto':`jogos de ${NQ()} quartos`} de ${QM()} minutos`}.`;
+ $('games').innerHTML=all.length?hs.map(h=>[h,all.filter(m=>m.h===h&&(!who||m.a===who||m.b===who))]).filter(x=>x[1].length).map(([h,ms])=>`<div class="slot"><b>${h}</b><div class="ms">${ms.map(m=>box(m.k,m.a,m.b,m.r,`Quadra ${m.c}${m.t?', '+m.t.toLowerCase():''}`)).join('')}</div></div>`).join(''):'<p>Os jogos aparecem a partir de dois jogadores.</p>';
+ $('copyg').hidden=!all.length;
+ $('ko').innerHTML=b.length?[['qf','Quartas de final'],['sf','Semifinais'],['final','Final']].map(([p,t])=>[t,l.filter(m=>m.ko&&m.k.startsWith(p)),p]).filter(x=>x[1].length).map(([t,ms,p])=>`<div class="rd ${p==='final'?'fin':''}"><h3>${t}</h3><div>${ms.map(m=>box(m.k,m.a,m.b,m.r,`${m.h}, quadra ${m.c}`,m.la,m.lb)).join('')}</div></div>`).join(''):'<p>Definido quando houver jogadores suficientes.</p>';
+ const dn=l.filter(m=>m.r).reverse();if(sel&&!l.some(m=>m.k===sel.k&&m.a&&m.b))sel=null;const ed=sel&&dn.find(m=>m.k===sel.k);
+ $('hint').textContent=open.length?(PT()?'Toque em quem venceu e depois nos pontos do outro.':'Toque em Lançar para informar o placar.'):l.length?(champ?'Torneio encerrado.':'Nenhum jogo pendente.'):'Cadastre os jogadores na aba Organizar.';
+ $('todo').innerHTML=(ed?entry(ed,true):'')+open.map((m,i)=>entry(m,!ed&&!sel&&i<NC())).join('');
+ $('dd').hidden=!dn.length;$('ds').textContent=`Placares lançados (${dn.length})`;
+ $('done').innerHTML=dn.map(m=>{const s=score(m.k,m.a,m.r);return`<div class="dn"><span>${esc(nm(m.a))} <b>${s.x} x ${s.y}</b> ${esc(nm(m.b))}</span><button data-e="${esc(m.k)}" data-k="${PT()?'':esc(m.k)}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">Editar</button></div>`}).join('');
+ $('qm').textContent=QM();for(const e of document.querySelectorAll('[data-s]'))e.hidden=(e.dataset.s==='1')!==S;$('nqt').textContent=NQ()===1?'Cada jogo tem um quarto':`Todos os ${NQ()} quartos são jogados até o fim`;
+ for(const e of document.querySelectorAll('[data-m]'))e.hidden=(e.dataset.m==='pts')!==PT();
+ $('groups').value=PT()?'pts':S?'sum':G+(G===4&&C.direct?'d':'');$('qmin').value=QM();$('mm').value=MM();$('courts').value=NC();if(document.activeElement!==$('start'))$('start').value=hm(0).replace('h',':');
+ const lock=Object.keys(R).length>0;for(const i of['groups','draw','games_n','nq'])$(i).disabled=lock;$('addb').disabled=lock&&S;$('draw').hidden=G===1&&!S;$('draw').textContent=S?'Sortear jogos':'Sortear grupos';$('sumcfg').hidden=!S;$('games_n').value=C.games||4;$('nq').value=NQ();$('lock').hidden=!lock;
+ if(!$('plist').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('plist').innerHTML=P.map(p=>`<div><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" aria-label="Nome do jogador">${G>1?`<select data-g="${esc(p.id)}" aria-label="Grupo" ${lock?'disabled':''}>${ls().map(x=>`<option ${x===p.g?'selected':''}>${x}</option>`).join('')}</select>`:''}<button data-x="${esc(p.id)}" ${lock&&S?'disabled':''}>Remover</button></div>`).join('');
+ if(act&&document.activeElement?.id!==act)$(act)?.focus({preventScroll:true})}
+function say(t,u){$('msg').textContent=t;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},u?10000:5000)}
+$('who').onchange=e=>{who=e.target.value;render()};
+let busy=false;
+$('t-lancar').onclick=async e=>{const d=e.target.closest('button')?.dataset;if(!d||busy)return;
+ if(d.off){sel=null;return render()}
+ if(d.del){const k=d.del,o=R[k],ref=db.doc('results/'+k);busy=true;if(await save(()=>ref.delete())){sel=null;say('Placar apagado.',()=>ref.set(o))}busy=false;return render()}
+ if(d.e&&PT()){const r=R[d.e];sel={k:d.e,w:r[outcome(r).win]};render();return $('todo').scrollIntoView({block:'center'})}
+ if(!PT())return open(e);
+ if(d.w){sel={k:d.k,w:d.w};return render()}
+ if(d.n!==undefined&&sel){const m=games().l.find(m=>m.k===sel.k),o=R[sel.k],n=+d.n,k=sel.k,A=sel.w===m.a,ref=db.doc('results/'+k);busy=true;
+  if(await save(()=>ref.set({a:m.a,b:m.b,q:[{a:A?12:n,b:A?n:12}],sd:null}))){const w=nm(sel.w),z=nm(A?m.b:m.a);sel=null;say(`${w} 12 x ${n} ${z}`,()=>o?ref.set(o):ref.delete())}busy=false;render()}};
+async function save(fn){try{await fn();return true}catch(e){say(e?.code==='permission-denied'?'Você não tem permissão para editar.':'Não salvou. Verifique a conexão e tente de novo.');return false}}
+$('add').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
+ if(P.some(p=>p.name.toLowerCase()===name.toLowerCase()))return say('Já existe um jogador com esse nome.');
+ const g=small(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ $('name').value='';if(await save(()=>db.doc('players/'+id).set({name,g,t:Date.now()})))say(name+' entrou no torneio.');else $('name').value=name;$('name').focus()};
+async function draw(n){const o=P.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ for(let i=0;i<o.length;i++){const{id,...body}=o[i];await db.doc('players/'+id).set({...body,o:i,...(n>1?{g:GL[i%n]}:{})})}}
+$('groups').onchange=async e=>{const v=e.target.value,n=parseInt(v)||1,sm=v==='sum'||v==='pts',redo=sm&&!SUM()||n>1&&n!==G;if(await save(async()=>{if(redo)await draw(n);await db.doc('config/main').set({...C,groups:n,direct:v==='4d',sum:sm,pts:v==='pts',...(sm?{games:v==='pts'?6:4}:{})})}))say('Formato alterado.');else render()};
+const setc=o=>save(()=>db.doc('config/main').set({...C,...o})).then(ok=>ok?say('Grade atualizada.'):render());
+$('games_n').onchange=e=>setc({games:+e.target.value});$('nq').onchange=e=>setc({nq:+e.target.value});
+$('mm').onchange=e=>setc({mm:+e.target.value});$('qmin').onchange=e=>setc({q:+e.target.value});$('courts').onchange=e=>setc({courts:+e.target.value});
+$('start').onchange=e=>{const[h,m]=e.target.value.split(':').map(Number);if(e.target.value)setc({start:h*60+m})};
+$('draw').onclick=async()=>{const old=P;$('draw').disabled=true;if(await save(()=>draw(G)))say('Sorteio feito.',async()=>{for(const{id,...b}of old)await db.doc('players/'+id).set(b)});render()};
+$('plist').onchange=async e=>{const d=e.target.dataset,p=P.find(p=>p.id===(d.g||d.n));if(!p)return;const{id,...body}=p,v=e.target.value.trim();
+ if(d.n&&(!v||P.some(x=>x!==p&&x.name.toLowerCase()===v.toLowerCase()))){e.target.value=p.name;return say('Nome vazio ou repetido.')}
+ if(await save(()=>db.doc('players/'+id).set({...body,...(d.g?{g:v}:{name:v})})))say('Salvo.')};
+$('plist').onclick=e=>{const p=P.find(p=>p.id===e.target.dataset.x);if(!p)return;const{id,...body}=p,ref=db.doc('players/'+id);
+ save(()=>ref.delete()).then(ok=>ok&&say(p.name+' foi removido.',()=>ref.set(body)))};
+$('undo').onclick=async()=>{const u=undo;if(u&&await save(u))say('Desfeito.')};
+$('qs').innerHTML=[1,2,3,4].map(n=>`<div class="q"><span>Quarto ${n}</span>${['a','b'].map(s=>`<input id="q${n}${s}" type="number" inputmode="numeric" min="0" max="99" aria-label="Quarto ${n}, jogador ${s==='a'?1:2}">`).join('')}</div>`).join('');
+function open(e){const d=e.target.dataset;if(!d.k)return;const r=R[d.k],ok=r&&key(r.a,r.b)===key(d.a,d.b);cur={k:d.k,a:ok?r.a:d.a,b:ok?r.b:d.b};
+ $('na').textContent=nm(cur.a);$('nb').textContent=nm(cur.b);$('sd').innerHTML=`<option value="">Não teve</option><option value="a">${esc(nm(cur.a))} venceu</option><option value="b">${esc(nm(cur.b))} venceu</option>`;
+ for(let i=0;i<4;i++)for(const s of'ab')$('q'+(i+1)+s).value=ok?r.q[i]?.[s]??'':'';
+ $('sd').value=ok?r.sd||'':'';const po=pool(d.k)||PT();$('dt').textContent=PT()?'Placar do jogo':'Placar por quarto';$('qs').querySelector('span').textContent=PT()?'Pontos':'Quarto 1';$('sdr').hidden=po;[...$('qs').children].forEach((x,i)=>x.hidden=po&&i>=NQ());$('err').textContent='';$('clear').hidden=!ok;$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close();
+function read(){if(PT()){const x=$('q1a').value,y=$('q1b').value;if(x===''||y==='')return'Preencha os pontos dos dois jogadores.';
+  if(Math.max(+x,+y)!==12||+x===+y)return'O jogo vai até 12: um dos dois precisa ter 12 e o outro, de 0 a 11.';return{q:[{a:+x,b:+y}],sd:null}}
+ if(pool(cur.k)){const q=[];for(let n=1;n<=NQ();n++){const x=$(`q${n}a`).value,y=$(`q${n}b`).value;if(x===''||y==='')return`Falta um placar no quarto ${n}.`;
+  if(+x===+y)return`O quarto ${n} não pode terminar empatado.`;q.push({a:+x,b:+y})}return{q,sd:null}}
+ const q=[];let a=0,b=0,end=false;for(let n=1;n<=4;n++){const x=$(`q${n}a`).value,y=$(`q${n}b`).value;
+  if(x===''&&y===''){end=true;continue}if(x===''||y==='')return`Falta um placar no quarto ${n}.`;
+  if(a===3||b===3)return`O jogo acabou no quarto ${n-1}. Deixe o quarto ${n} vazio.`;
+  if(end)return`Preencha os quartos em ordem.`;if(+x===+y)return`O quarto ${n} não pode terminar empatado.`;
+  q.push({a:+x,b:+y});+x>+y?a++:b++}
+ const sd=$('sd').value||null;if(a===2&&b===2){if(!sd)return'Deu 2 a 2. Informe quem venceu a morte súbita.'}else{if(a<3&&b<3)return'Ninguém chegou a três quartos ainda.';if(sd)return'Só há morte súbita em 2 a 2.'}
+ return{q,sd}}
+$('res').onsubmit=async e=>{e.preventDefault();const v=read();if(typeof v==='string'){$('err').textContent=v;return}
+ const c=cur;if(await save(()=>db.doc('results/'+c.k).set({a:c.a,b:c.b,...v}))){$('dlg').close();say('Placar salvo.')}else $('err').textContent=$('msg').textContent};
+$('clear').onclick=async()=>{const k=cur.k,old=R[k],ref=db.doc('results/'+k);if(await save(()=>ref.delete())){$('dlg').close();say('Placar apagado.',()=>ref.set(old))}else $('err').textContent=$('msg').textContent};
+const put=async t=>{try{await navigator.clipboard.writeText(t);say('Copiado. É só colar no grupo.');return true}catch{say('O navegador bloqueou a cópia.');return false}};
+$('copyg').onclick=async()=>{const b=bracket(),k=koPlan(b);const ok=await put('*Grade do Torneio Aero Todes*\n'+plan().map((row,i)=>`\n*${hm(i)}*\n`+row.map((m,c)=>`Quadra ${c+1}: ${nm(m.a)} x ${nm(m.b)}`).join('\n')).join('\n')+'\n\n*Fase final*\n'+b.map(g=>`${k.o[g.id].h}, quadra ${k.o[g.id].c}: ${g.t}, ${g.a?nm(g.a):g.la} x ${g.b?nm(g.b):g.lb}`).join('\n'));$('copyg').textContent=ok?'Grade copiada':'A cópia foi bloqueada'};
+$('copy').onclick=()=>{const t='*Ranking do Torneio Aero Todes*\n'+grps().map((g,i)=>(G>1?`\nGrupo ${GL[i]}\n`:'')+table(g).map((x,j)=>SUM()?`${j+1}. ${x.name}: ${x.pf} pontos (saldo ${sg(x.pd)}, ${x.j} jogos)`:`${j+1}. ${x.name}: ${x.w}V ${x.l}D, quartos ${sg(x.qd)}, pontos ${sg(x.pd)}`).join('\n')).join('\n'); put(t)};
+$('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({players:P,results:R,config:C},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='torneio-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('impb').onclick=()=>P.length?say('Já existem jogadores cadastrados. A cópia não foi restaurada.'):$('imp').click();
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(!Array.isArray(d.players)||!d.config)throw 0}catch{return say('Esse arquivo não é uma cópia do torneio.')}
+ if(await save(async()=>{await db.doc('config/main').set(d.config);for(const{id,...b}of d.players)await db.doc('players/'+id).set(b);for(const[k,v]of Object.entries(d.results||{}))await db.doc('results/'+k).set(v)}))say(`Cópia restaurada: ${d.players.length} jogadores.`)};
+function offline(t){if(SNAP){P=SNAP.players;R=SNAP.results;C=SNAP.config;G=C.groups;render();$('status').textContent+=`. Atualizado em ${SNAP.date}.`}else $('status').textContent=t}
+(async()=>{let ok=false;const timer=setTimeout(()=>{if(!ok)offline('Ainda sem resposta. Verifique a internet.')},10000);
+ let be;try{be=await window.backend}catch(e){clearTimeout(timer);console.error(e);return offline(e?.message==='config'?'Falta preencher o arquivo config.js.':'Não foi possível carregar o placar.')}
+ db=be.db;be.onUser(u=>{can=u.org;$('login').textContent=u.email?'Sair':'Entrar como organizador';$('conta').textContent=!u.email?'':u.org?`Conectado como ${u.email}.`:`${u.email} não está na lista de organizadores.`;if(ok)render();else show()});
+ $('login').onclick=()=>be.toggle().catch(e=>{console.error(e);say(e?.code==='auth/popup-closed-by-user'?'Login cancelado.':'O login não abriu. Use o Chrome ou o Safari, fora do WhatsApp.')});
+ const got=new Set(),sub=(n,f)=>db.collection(n).onSnapshot(s=>{f(s.docs);if(!s.metadata.fromCache||s.size)got.add(n);if(got.size===3||(got.has('players')&&got.has('results'))){ok=true;clearTimeout(timer);render()}},()=>{clearTimeout(timer);can=false;ok?(render(),say('Conexão perdida. Recarregue para atualizar.')):offline('Não foi possível carregar o placar.')});
+ sub('players',d=>P=d.map(x=>({...x.data(),id:x.id})).sort((a,b)=>a.t-b.t));
+ sub('results',d=>R=Object.fromEntries(d.map(x=>[x.id,x.data()])));
+ sub('config',d=>{C={groups:1,...d.find(x=>x.id==='main')?.data()};G=[2,4].includes(C.groups)?C.groups:1})})();
+show();
+}</script>
+
+</body></html>

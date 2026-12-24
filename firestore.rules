@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Organizador: conta Google verificada cujo e-mail é o ID de um documento em "admins".
+    function organizador() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/admins/$(request.auth.token.email));
+    }
+    match /admins/{email} {
+      allow get: if request.auth != null && request.auth.token.email == email;
+      allow list, write: if false; // só pelo console do Firebase
+    }
+    match /players/{id} { allow read: if true; allow write: if organizador(); }
+    match /results/{id} { allow read: if true; allow write: if organizador(); }
+    match /config/{id}  { allow read: if true; allow write: if organizador(); }
+  }
+}
