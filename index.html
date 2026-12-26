@@ -36,7 +36,7 @@ main{padding-block:26px 110px;min-height:60vh}
 <path d="M326 171H874" stroke="#fff" stroke-width="7"/><path d="M328 166V222M872 166V222" stroke="#2a1510" stroke-width="7"/>
 <ellipse cx="722" cy="262" rx="19" ry="6" fill="#561f10"/><circle cx="712" cy="232" r="17" fill="#dff04a"/><path d="M699 221q11 9 7 26M725 221q-9 10 -3 24" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
 <div><h1>Torneio Aero Todes</h1><p id="status" role="status">Carregando o placar…</p><div id="bar" aria-hidden="true"><i></i></div></div></header>
-<nav class="w" id="nav" aria-label="Seções"><a href="#ranking">Ranking</a><a href="#lancar" hidden>Lançar</a><a href="#jogos">Jogos</a><a href="#mata-mata">Mata-mata</a><a href="#jogadores" hidden>Organizar</a><a href="#regras">Regras</a></nav>
+<nav class="w" id="nav" aria-label="Seções"><a href="#ranking">Ranking</a><a href="#lancar" hidden>Lançar</a><a href="#jogos">Jogos</a><a href="#mata-mata">Mata-mata</a><a href="#jogadores" hidden>Organizar</a><a href="#fotos">Fotos</a><a href="#regras">Regras</a></nav>
 <main class="w">
 <style>
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:14px;font-weight:600;color:var(--soft)}
@@ -55,9 +55,9 @@ td.pt{font-size:22px;font-weight:800;color:var(--clay)}.two{display:grid;grid-te
 td button{border:0;background:none;padding:0;min-height:32px;text-align:left;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}tr.me td{background:var(--pan)}
 </style>
 <style>
-#turma{margin:-26px calc(50% - 50vw) 22px;background:var(--wall);color:#fff}#turma img{display:block;width:100%;max-width:720px;height:auto;margin:auto}#turma figcaption{max-width:720px;margin:auto;padding:9px 16px 11px;font-size:14px;font-weight:600}
+#turma{margin:-26px calc(50% - 50vw) 22px;background:var(--wall);color:#fff}#turma img{display:block;width:100%;max-width:720px;height:auto;margin:auto}#turma figcaption{max-width:720px;margin:auto;padding:12px 16px 14px;font-size:16px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.gold{background:var(--ball);color:var(--on);border-radius:4px;padding:3px 10px;font-weight:800;font-size:18px}.gold:empty{display:none}
 </style>
-<section id="t-ranking"><figure id="turma"><img src="turma.jpg" width="720" height="480" alt="Dez participantes do torneio posam juntos na beira da quadra de saibro, em dia de sol."><figcaption>A turma da primeira edição, 26 de dezembro de 2026</figcaption></figure><div id="pick" hidden><label for="me">Ver meus jogos</label><select id="me"></select></div><div id="mine" hidden></div><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
+<section id="t-ranking"><figure id="turma"><img src="podio.jpg" width="1200" height="800" alt="O campeão, com o troféu dourado, e o finalista, com o troféu prateado, lado a lado na beira da quadra."><figcaption><span class="gold" data-champ></span><span data-vice></span></figcaption></figure><div id="pick" hidden><label for="me">Ver meus jogos</label><select id="me"></select></div><div id="mine" hidden></div><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
 <style>
 .slots{display:grid;gap:22px}.slot{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px}.slot>b{font-size:22px;font-weight:800;font-stretch:75%;color:var(--clay);padding-top:6px}
 .ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
@@ -81,6 +81,15 @@ details{margin:12px 0 18px}summary{cursor:pointer;font-weight:700;font-size:17px
 <h2 style="margin-top:36px">Formato</h2>
 <div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><div class="row" style="margin-top:12px"><button id="more" hidden></button></div><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados. Para tirar quem faltou, use “Não veio”: os adversários ganham jogos de reposição.</p>
 <h2 style="margin-top:36px">Cópia de segurança</h2><p>A cópia guarda jogadores, sorteio, formato e placares. Só é possível restaurar com a lista de jogadores vazia.</p><div class="row"><button id="exp">Baixar cópia</button><button id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json" hidden></div></section>
+<style>
+.fts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}.fts figure{margin:0}.fts .big{grid-column:1/-1}.fts img{display:block;width:100%;height:auto;border-radius:8px}.fts figcaption{padding-top:8px;font-weight:600}
+</style>
+<section id="t-fotos" hidden><h2>Fotos da primeira edição</h2><div class="fts">
+<figure class="big"><img loading="lazy" src="turma.jpg" width="720" height="480" alt="Dez participantes do torneio posam juntos na beira da quadra de saibro, em dia de sol."><figcaption>A turma, em 26 de dezembro de 2026</figcaption></figure>
+<figure><img loading="lazy" src="final.jpg" width="1000" height="978" alt="O campeão, com o troféu dourado, e o finalista, com o troféu prateado."><figcaption>Campeão e vice com os troféus</figcaption></figure>
+<figure><img loading="lazy" src="campeao.jpg" width="1000" height="978" alt="O campeão segura o troféu dourado ao lado de outro participante de camisa vermelha."><figcaption data-champ>Campeão</figcaption></figure>
+<figure><img loading="lazy" src="finalista.jpg" width="1000" height="978" alt="O finalista segura o troféu prateado ao lado de outro participante de camisa vermelha."><figcaption data-vice>Vice-campeão</figcaption></figure>
+</div></section>
 <section id="t-regras" hidden><h2>Regras</h2>
 <style>.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 44px}.cols h3{margin-top:20px}</style>
 <div class="cols" data-m="pts" hidden>
@@ -195,10 +204,12 @@ function basePlan(){const ms=(SUM()?[P]:grps()).flatMap((g,i)=>(SUM()?basePairs(
   const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}
  memo={k,v:best||[]};return memo.v}
 function koPlan(b){let i=0;const z=ST()+plan().length*slot();const o={};for(const p of['qf','sf','final']){const g=b.filter(x=>x.id.startsWith(p));g.forEach((x,n)=>o[x.id]={h:tm(z+(i+Math.floor(n/NC()))*kslot()),c:n%NC()+1});i+=Math.ceil(g.length/NC())}return{o,end:tm(z+i*kslot())}}
+// Campeão confirmado pelo organizador; vale até o placar da final ser lançado.
+const WON='p12';
 let me='';try{me=localStorage.getItem('jogador')||''}catch{}
 let tab='ranking',who='',sel=null,ready=false,tt;
 const EDIT=['lancar','jogadores'];
-function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',tab==='ranking'||EDIT.includes(tab));
+function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',tab==='ranking'||tab==='fotos'||EDIT.includes(tab));
  for(const a of $('nav').children){const k=a.hash.slice(1);a.hidden=EDIT.includes(k)&&!can;$('t-'+k).hidden=k!==tab;if(k===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 addEventListener('hashchange',()=>{show();const n=$('nav');if(scrollY>n.offsetTop)scrollTo(0,n.previousElementSibling.offsetHeight);n.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})});
 // Placar na ordem pedida (a, b), qualquer que seja a ordem em que foi salvo
@@ -228,7 +239,8 @@ function mine(l,cut){const g=grps().find(g=>g.some(p=>p.id===me)),t=table(g),x=t
  (todo.length?`<h3>Falta jogar (${todo.length})</h3>${todo.map(m=>`<div class="ln"><span>${esc(opp(m)?nm(opp(m)):(m.a===me?m.lb:m.la)||'A definir')}${m.ko?` <small>${esc(m.t)}</small>`:''}</span><small>${m.h}, quadra ${m.c}</small></div>`).join('')}`:'')+
  `<div class="row"><button id="unme">Fechar</button></div>`}
 $('mine').onclick=e=>{if(e.target.id==='unme')pickMe('')};
-function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b,end}=games(),f=b.find(g=>g.id==='final'),champ=f?.r&&f.r[outcome(f.r).win];
+function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b,end}=games(),f=b.find(g=>g.id==='final'),champ=f?.r?f.r[outcome(f.r).win]:f&&[f.a,f.b].includes(WON)?WON:null,vice=champ&&(f.a===champ?f.b:f.a);
+ if(champ){for(const e of document.querySelectorAll('[data-champ]'))e.textContent=`Campeão: ${nm(champ)}`;for(const e of document.querySelectorAll('[data-vice]'))e.textContent=`Vice: ${nm(vice)}`}
  const all=l.filter(m=>!m.ko),n=l.filter(m=>m.r).length;
  $('status').textContent=champ?`Campeão: ${nm(champ)}`:P.length?`${n} de ${l.length} jogos, ${b.some(g=>g.a)?'mata-mata em andamento':'término às '+end}`:'O torneio ainda não tem jogadores.';
  $('bar').firstChild.style.width=(l.length?100*n/l.length:0)+'%';show();
