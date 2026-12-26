@@ -60,9 +60,9 @@ td.pt{font-size:22px;font-weight:800;color:var(--clay)}.two{display:grid;grid-te
 #todo{display:grid;gap:14px}.e{border:1px solid var(--line);border-radius:10px;padding:14px}.e.on{border:2px solid var(--clay)}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.vs button{min-height:64px;font-size:18px;overflow-wrap:anywhere;padding:6px 10px;background:var(--pan);border-color:transparent}.vs button[aria-pressed=true]{background:var(--ball);color:var(--on)}
 .num{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.num button{min-height:54px;font-size:20px;font-weight:800;padding:0}.num .is{background:var(--ball);color:var(--on)}
-details{margin-top:26px}summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px}.dn{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.dn span{flex:1;overflow-wrap:anywhere}
+details{margin:12px 0 18px}summary{cursor:pointer;font-weight:700;font-size:17px;min-height:48px;padding:11px 14px;border:1px solid var(--soft);border-radius:6px}.e{scroll-margin-top:70px}.m button{margin-top:6px;width:100%}.dn{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.dn span{flex:1;overflow-wrap:anywhere}
 </style>
-<section id="t-lancar" hidden><h2>Lançar placar</h2><p id="hint"></p><div id="todo"></div><details id="dd"><summary id="ds"></summary><div id="done"></div></details></section>
+<section id="t-lancar" hidden><h2>Lançar placar</h2><p id="hint"></p><details id="dd"><summary id="ds"></summary><div id="done"></div></details><div id="todo"></div></section>
 <style>#plist{margin-top:10px}#plist div{display:flex;gap:8px;padding:5px 0}#plist input{flex:1;font-weight:600}#name{flex:1 1 200px}#add{margin-top:0}</style>
 <section id="t-jogadores" hidden><h2>Jogadores</h2>
 <form class="row" id="add"><input id="name" maxlength="30" required placeholder="Nome do jogador" aria-label="Nome do jogador"><button class="main" id="addb">Adicionar</button></form><div id="plist"></div>
@@ -152,14 +152,14 @@ addEventListener('hashchange',()=>{show();const n=$('nav');if(scrollY>n.offsetTo
 function score(id,a,r){if(!r)return null;const o=outcome(r),pt=pool(id)||PT(),f=r.a!==a;let x=pt?o.pa:o.a,y=pt?o.pb:o.b,w=pt?(x>y?'a':x<y?'b':''):o.win;if(f){[x,y]=[y,x];w=w==='a'?'b':w==='b'?'a':''}
  return{x,y,w,q:PT()?'':r.q.map(q=>f?q.b+'-'+q.a:q.a+'-'+q.b).join(', ')+(r.sd?' e morte súbita':'')}}
 function box(id,a,b,r,t,la,lb){const s=score(id,a,r),p=(i,l,n,v)=>`<div class="p ${v?'v':''} ${i?'':'tbd'}"><span>${esc(i?nm(i):l)}</span>${s?`<b>${n}</b>`:''}</div>`;
- return`<div class="m"><small>${t}</small>${p(a,la,s?.x,s?.w==='a')}${p(b,lb,s?.y,s?.w==='b')}${s?.q?`<small>${s.q}</small>`:''}</div>`}
+ return`<div class="m"><small>${t}</small>${p(a,la,s?.x,s?.w==='a')}${p(b,lb,s?.y,s?.w==='b')}${s?.q?`<small>${s.q}</small>`:''}${s&&can?`<button data-e="${esc(id)}" data-k="${esc(id)}" data-a="${esc(a)}" data-b="${esc(b)}">Corrigir placar</button>`:''}</div>`}
 function games(){const b=bracket(),kp=koPlan(b),l=[];plan().forEach((row,i)=>row.forEach((m,c)=>l.push({k:key(m.a,m.b),a:m.a,b:m.b,h:hm(i),c:c+1,t:G>1?'Grupo '+GL[m.g]:'',r:R[key(m.a,m.b)]})));
  for(const g of b)l.push({k:g.id,a:g.a,b:g.b,h:kp.o[g.id].h,c:kp.o[g.id].c,t:g.t,r:g.r,la:g.la,lb:g.lb,ko:1});return{l,b,end:kp.end}}
 const where=m=>`${m.h}, quadra ${m.c}${m.t?', '+m.t.toLowerCase():''}`;
 function entry(m,first){const on=sel?.k===m.k,ids=esc(m.k);
  if(!PT())return`<div class="e ${first?'on':''}"><small>${where(m)}</small><div class="row" style="margin-top:4px"><b style="flex:1">${esc(nm(m.a))} x ${esc(nm(m.b))}</b><button class="main" id="l-${ids}" data-k="${ids}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">${m.r?'Editar':'Lançar'}</button></div></div>`;
  const old=m.r&&score(m.k,m.a,m.r),lose=on&&sel.w?(sel.w===m.a?m.b:m.a):null,was=old?Math.min(old.x,old.y):-1;
- return`<div class="e ${on||first?'on':''}"><small>${where(m)}</small><div class="vs">${[m.a,m.b].map((p,i)=>`<button id="w-${ids}-${i}" data-k="${ids}" data-w="${esc(p)}" aria-pressed="${on&&sel.w===p}">${esc(nm(p))}</button>`).join('')}</div>${lose?`<p>${esc(nm(sel.w))} fez 12. Quantos pontos fez <b>${esc(nm(lose))}</b>?</p><div class="num">${[...Array(12).keys()].map(n=>`<button id="n-${ids}-${n}" data-k="${ids}" data-n="${n}" class="${n===was?'is':''}">${n}</button>`).join('')}</div>`:''}${on?`<div class="row"><button data-off="1">Cancelar</button>${m.r?`<button data-del="${ids}">Apagar placar</button>`:''}</div>`:''}</div>`}
+ return`<div class="e ${on||first?'on':''}"><small>${where(m)}</small>${old?`<p style="margin:4px 0"><b>Corrigindo:</b> ${esc(nm(m.a))} ${old.x} x ${old.y} ${esc(nm(m.b))}. Toque em quem venceu e nos pontos certos do outro.</p>`:''}<div class="vs">${[m.a,m.b].map((p,i)=>`<button id="w-${ids}-${i}" data-k="${ids}" data-w="${esc(p)}" aria-pressed="${on&&sel.w===p}">${esc(nm(p))}</button>`).join('')}</div>${lose?`<p>${esc(nm(sel.w))} fez 12. Quantos pontos fez <b>${esc(nm(lose))}</b>?</p><div class="num">${[...Array(12).keys()].map(n=>`<button id="n-${ids}-${n}" data-k="${ids}" data-n="${n}" class="${n===was?'is':''}">${n}</button>`).join('')}</div>`:''}${on?`<div class="row"><button data-off="1">Cancelar</button>${m.r?`<button data-del="${ids}">Apagar placar</button>`:''}</div>`:''}</div>`}
 function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b,end}=games(),f=b.find(g=>g.id==='final'),champ=f?.r&&f.r[outcome(f.r).win];
  const all=l.filter(m=>!m.ko),n=l.filter(m=>m.r).length;
  $('status').textContent=champ?`Campeão: ${nm(champ)}`:P.length?`${n} de ${l.length} jogos, término às ${end}`:'O torneio ainda não tem jogadores.';
@@ -179,8 +179,8 @@ function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b
  const dn=l.filter(m=>m.r).reverse();if(sel&&!l.some(m=>m.k===sel.k&&m.a&&m.b))sel=null;const ed=sel&&dn.find(m=>m.k===sel.k);
  $('hint').textContent=open.length?(PT()?'Toque em quem venceu e depois nos pontos do outro.':'Toque em Lançar para informar o placar.'):l.length?(champ?'Torneio encerrado.':'Nenhum jogo pendente.'):'Cadastre os jogadores na aba Organizar.';
  $('todo').innerHTML=(ed?entry(ed,true):'')+open.map((m,i)=>entry(m,!ed&&!sel&&i<NC())).join('');
- $('dd').hidden=!dn.length;$('ds').textContent=`Placares lançados (${dn.length})`;
- $('done').innerHTML=dn.map(m=>{const s=score(m.k,m.a,m.r);return`<div class="dn"><span>${esc(nm(m.a))} <b>${s.x} x ${s.y}</b> ${esc(nm(m.b))}</span><button data-e="${esc(m.k)}" data-k="${PT()?'':esc(m.k)}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">Editar</button></div>`}).join('');
+ $('dd').hidden=!dn.length;$('ds').textContent=`Corrigir placar já lançado (${dn.length})`;
+ $('done').innerHTML=dn.map(m=>{const s=score(m.k,m.a,m.r);return`<div class="dn"><span>${esc(nm(m.a))} <b>${s.x} x ${s.y}</b> ${esc(nm(m.b))}</span><button data-e="${esc(m.k)}" data-k="${PT()?'':esc(m.k)}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">Corrigir</button></div>`}).join('');
  $('qm').textContent=QM();for(const e of document.querySelectorAll('[data-s]'))e.hidden=(e.dataset.s==='1')!==S;$('nqt').textContent=NQ()===1?'Cada jogo tem um quarto':`Todos os ${NQ()} quartos são jogados até o fim`;
  for(const e of document.querySelectorAll('[data-m]'))e.hidden=(e.dataset.m==='pts')!==PT();
  $('groups').value=PT()?'pts':S?'sum':G+(G===4&&C.direct?'d':'');$('qmin').value=QM();$('mm').value=MM();$('courts').value=NC();if(document.activeElement!==$('start'))$('start').value=hm(0).replace('h',':');
@@ -190,10 +190,12 @@ function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b
 function say(t,u){$('msg').textContent=t;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},u?10000:5000)}
 $('who').onchange=e=>{who=e.target.value;render()};
 let busy=false;
+function corrigir(k){const r=R[k];if(!r)return;sel={k,w:r[outcome(r).win]};$('dd').open=false;location.hash='lancar';render();setTimeout(()=>$('todo').firstElementChild?.scrollIntoView({block:'start'}),80)}
+$('games').onclick=$('ko').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.e)PT()?corrigir(d.e):editar(e)};
 $('t-lancar').onclick=async e=>{const d=e.target.closest('button')?.dataset;if(!d||busy)return;
  if(d.off){sel=null;return render()}
  if(d.del){const k=d.del,o=R[k],ref=db.doc('results/'+k);busy=true;if(await save(()=>ref.delete())){sel=null;say('Placar apagado.',()=>ref.set(o))}busy=false;return render()}
- if(d.e&&PT()){const r=R[d.e];sel={k:d.e,w:r[outcome(r).win]};render();return $('todo').scrollIntoView({block:'center'})}
+ if(d.e&&PT())return corrigir(d.e);
  if(!PT())return editar(e);
  if(d.w){sel={k:d.k,w:d.w};return render()}
  if(d.n!==undefined&&sel){const m=games().l.find(m=>m.k===sel.k),o=R[sel.k],n=+d.n,k=sel.k,A=sel.w===m.a,ref=db.doc('results/'+k);busy=true;
