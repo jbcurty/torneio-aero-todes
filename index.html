@@ -67,7 +67,7 @@ details{margin:12px 0 18px}summary{cursor:pointer;font-weight:700;font-size:17px
 <section id="t-jogadores" hidden><h2>Jogadores</h2>
 <form class="row" id="add"><input id="name" maxlength="30" required placeholder="Nome do jogador" aria-label="Nome do jogador"><button class="main" id="addb">Adicionar</button></form><div id="plist"></div>
 <h2 style="margin-top:36px">Formato</h2>
-<div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados.</p>
+<div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados. Para tirar quem faltou, use “Não veio”: os adversários ganham jogos de reposição.</p>
 <h2 style="margin-top:36px">Cópia de segurança</h2><p>A cópia guarda jogadores, sorteio, formato e placares. Só é possível restaurar com a lista de jogadores vazia.</p><div class="row"><button id="exp">Baixar cópia</button><button id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json" hidden></div></section>
 <section id="t-regras" hidden><h2>Regras</h2>
 <style>.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 44px}.cols h3{margin-top:20px}</style>
@@ -94,14 +94,28 @@ const SNAP=null;
 let P=[],R={},G=1,C={groups:1},db=null,can=false,cur=null,undo=null;
 const nm=id=>P.find(p=>p.id===id)?.name??'?',key=(a,b)=>[a,b].sort().join('_'),sg=n=>n>0?'+'+n:''+n;
 function outcome(r){let a=0,b=0,pa=0,pb=0;for(const x of r.q){x.a>x.b?a++:b++;pa+=x.a;pb+=x.b}return{a,b,pa,pb,win:a===b?r.sd:a>b?'a':'b'}}
-const GL='ABCD',ls=()=>[...GL.slice(0,G)],grps=()=>G>1?ls().map((g,i)=>P.filter(p=>(ls().includes(p.g)?p.g:'A')===g)):[P];
+const GL='ABCD',ls=()=>[...GL.slice(0,G)],grps=()=>G>1?ls().map((g,i)=>P.filter(p=>(ls().includes(p.g)?p.g:'A')===g)):[ativos()];
 const small=()=>G>1?ls().map(g=>[P.filter(p=>p.g===g).length,g]).sort((a,b)=>a[0]-b[0])[0][1]:'A';
 function rounds(ps){const l=ps.map(p=>p.id);if(l.length<2)return[];if(l.length%2)l.push(null);const n=l.length,out=[];
  for(let r=0;r<n-1;r++){const g=[];for(let i=0;i<n/2;i++){const a=l[i],b=l[n-1-i];if(a&&b)g.push([a,b])}out.push(g);l.splice(1,0,l.pop())}return out}
 const SUM=()=>!!C.sum&&G===1,PT=()=>SUM()&&!!C.pts,MM=()=>C.mm||10,NQ=()=>PT()?1:SUM()?C.nq||4:4,pool=k=>SUM()&&k.includes('_');
 // Tabela única: cada um enfrenta os vizinhos na ordem do sorteio, então todos jogam o mesmo número de partidas.
-function pairs(ps){const k=C.games||4,n=ps.length;if(!SUM()||k>=n-1)return rounds(ps).flat();
+function basePairs(ps){const k=C.games||4,n=ps.length;if(k>=n-1)return rounds(ps).flat();
  const l=[...ps].sort((a,b)=>(a.o??a.t)-(b.o??b.t)).map(p=>p.id),out=[];for(let d=1;d<=k/2;d++)for(let i=0;i<n;i++)out.push([l[i],l[(i+d)%n]]);return out}
+// Ausentes (C.out): os jogos deles saem e C.extra guarda as reposições, como "idA_idB".
+const outs=()=>SUM()?C.out||[]:[],ativos=()=>{const o=outs();return o.length?P.filter(p=>!o.includes(p.id)):P};
+const kept=o=>basePairs(P).filter(m=>!m.some(x=>o.includes(x)));
+function pairs(ps){if(!SUM())return rounds(ps).flat();const o=outs();if(!o.length)return basePairs(P);
+ return[...kept(o),...(C.extra||[]).map(k=>k.split('_')).filter(m=>m.every(x=>P.some(p=>p.id===x)&&!o.includes(x)))]}
+// Repõe jogos entre quem ficou com menos partidas, sem repetir confronto. Preserva reposições já jogadas.
+function replacements(o){const base=kept(o),used=new Set(base.map(m=>key(...m))),keep=(C.extra||[]).filter(k=>R[k]&&!used.has(k)&&!k.split('_').some(x=>o.includes(x)));
+ keep.forEach(k=>used.add(k));const need={};for(const p of P)if(!o.includes(p.id))need[p.id]=C.games||4;
+ for(const m of[...base,...keep.map(k=>k.split('_'))])for(const x of m)need[x]--;
+ let best=[],steps=0;const go=(cur,skip)=>{if(cur.length>best.length)best=[...cur];if(++steps>20000)return;
+  const ids=Object.keys(need).filter(x=>need[x]>0&&!skip.has(x));if(ids.length<2)return;
+  const opt=x=>ids.filter(y=>y!==x&&!used.has(key(x,y))),x=ids.map(x=>[opt(x).length,x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
+  for(const y of opt(x)){const k=key(x,y);used.add(k);need[x]--;need[y]--;go([...cur,k],skip);used.delete(k);need[x]++;need[y]++;if(Object.values(need).reduce((a,b)=>a+Math.max(0,b),0)<2*best.length+2)return}
+  go(cur,new Set([...skip,x]))};go([],new Set());return[...keep,...best]}
 function sumTable(ps){const t=Object.fromEntries(ps.map(p=>[p.id,{id:p.id,name:p.name,j:0,pf:0,pd:0,qw:0}]));
  for(const[a,b]of pairs(ps)){const r=R[key(a,b)];if(!r)continue;const o=outcome(r),A=t[r.a],B=t[r.b];if(!A||!B)continue;
   A.j++;B.j++;A.pf+=o.pa;B.pf+=o.pb;A.pd+=o.pa-o.pb;B.pd+=o.pb-o.pa;A.qw+=o.a;B.qw+=o.b}
@@ -116,11 +130,11 @@ function bracket(){const gs=grps(),ts=gs.map(table),done=gs.every(g=>g.length>1&
  const pos=(g,i)=>done?ts[g][i]?.id:null,lab=(g,i)=>`${i+1}º ${G>1?'do grupo '+GL[g]:'colocado'}`;
  const mk=(id,t,x,y,lx,ly)=>{const r=R[id],ok=x&&y&&r&&r.a===x&&r.b===y;return{id,t,a:x,b:y,la:lx,lb:ly,r:ok?r:null}};
  const win=g=>g.r?g.r[outcome(g.r).win]:null;
- if(G===1&&P.length<4)return P.length<2?[]:[mk('final','Final',pos(0,0),pos(0,1),lab(0,0),lab(0,1))];
+ if(G===1&&ativos().length<4)return ativos().length<2?[]:[mk('final','Final',pos(0,0),pos(0,1),lab(0,0),lab(0,1))];
  if(G>1&&gs.some(g=>g.length<2))return[];
  if(G===4&&C.direct){const s1=mk('sf1','Semifinal 1',pos(0,0),pos(2,0),lab(0,0),lab(2,0)),s2=mk('sf2','Semifinal 2',pos(1,0),pos(3,0),lab(1,0),lab(3,0));
   return[s1,s2,mk('final','Final',win(s1),win(s2),'Vencedor da semi 1','Vencedor da semi 2')]}
- const top8=PT()&&P.length>=8;
+ const top8=PT()&&ativos().length>=8;
  if(G===4||top8){const q=(top8?[[0,0,0,7],[0,3,0,4],[0,1,0,6],[0,2,0,5]]:[[0,0,1,1],[2,0,3,1],[1,0,0,1],[3,0,2,1]]).map(([g,i,h,j],n)=>mk('qf'+(n+1),'Quarta de final '+(n+1),pos(g,i),pos(h,j),lab(g,i),lab(h,j)));
   const w=n=>'Vencedor da quarta '+n,s1=mk('sf1','Semifinal 1',win(q[0]),win(q[1]),w(1),w(2)),s2=mk('sf2','Semifinal 2',win(q[2]),win(q[3]),w(3),w(4));
   return[...q,s1,s2,mk('final','Final',win(s1),win(s2),'Vencedor da semi 1','Vencedor da semi 2')]}
@@ -131,7 +145,16 @@ const QM=()=>C.q||4,NC=()=>C.courts||2,ST=()=>C.start??360,slot=()=>PT()?MM()+3:
 const tm=m=>{return String(Math.floor(m/60)%24).padStart(2,'0')+'h'+String(m%60).padStart(2,'0')},hm=i=>tm(ST()+i*slot());
 let memo={};
 // Grade: sorteios com semente fixa, para todos verem a mesma. Prioriza menos horários e depois menos jogos seguidos.
-function plan(){const ms=grps().flatMap((g,i)=>pairs(g).map(([a,b])=>({a,b,g:i}))),nc=NC(),k=nc+'|'+ms.map(m=>key(m.a,m.b)).join();
+// Com ausentes, a grade mantém a ordem original e adianta os jogos para ocupar as quadras vagas.
+function plan(){const base=basePlan(),o=outs();if(!o.length)return base;const flat=base.flat(),free=[],nc=NC();let l=[];
+ flat.forEach((m,i)=>o.includes(m.a)||o.includes(m.b)?free.push(i):l.push([i,m]));const ok=new Set(pairs(ativos()).map(m=>key(...m))),ex=[...ok].filter(k=>!l.some(x=>key(x[1].a,x[1].b)===k));
+ ex.forEach((k,i)=>{const[a,b]=k.split('_');l.push([(free[Math.max(0,free.length-ex.length)+i]??flat.length)+.5,{a,b,g:0}])});l.sort((x,y)=>x[0]-y[0]);
+ let best=null,bs=1e9;const all=l;for(let w=0;w<=12;w++){l=all;const cnt={};for(const[,m]of l){cnt[m.a]=(cnt[m.a]||0)+1;cnt[m.b]=(cnt[m.b]||0)+1}
+ const out=[];let prev=new Set(),c=0;while(l.length){const pri=x=>x[0]-w*(cnt[x[1].a]+cnt[x[1].b]);l=[...l].sort((x,y)=>pri(x)-pri(y)||x[0]-y[0]);const row=[],busy=new Set(),has=(m,s)=>s.has(m.a)||s.has(m.b);
+  while(row.length<nc){const x=l.find(x=>!has(x[1],busy)&&!has(x[1],prev))||l.find(x=>!has(x[1],busy));if(!x)break;l=l.filter(y=>y!==x);row.push(x[1]);busy.add(x[1].a).add(x[1].b)}
+  for(const p of busy){if(prev.has(p))c++;cnt[p]--}out.push(row);prev=busy}
+ const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}return best}
+function basePlan(){const ms=(SUM()?[P]:grps()).flatMap((g,i)=>(SUM()?basePairs(g):pairs(g)).map(([a,b])=>({a,b,g:i}))),nc=NC(),k=nc+'|'+ms.map(m=>key(m.a,m.b)).join();
  if(memo.k===k)return memo.v;let seed=7,best=null,bs=1e9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  for(let t=0;t<(ms.length>40?150:1500);t++){let left=ms.map(m=>[rnd(),m]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);const out=[],last={},cnt={};let c=0;
   for(const m of ms){cnt[m.a]=(cnt[m.a]||0)+1;cnt[m.b]=(cnt[m.b]||0)+1}
@@ -164,13 +187,13 @@ function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b
  const all=l.filter(m=>!m.ko),n=l.filter(m=>m.r).length;
  $('status').textContent=champ?`Campeão: ${nm(champ)}`:P.length?`${n} de ${l.length} jogos, término às ${end}`:'O torneio ainda não tem jogadores.';
  $('bar').firstChild.style.width=(l.length?100*n/l.length:0)+'%';show();
- const cut=PT()&&P.length>=8?8:G===4&&C.direct?1:G>1?2:P.length<4?2:4,S=SUM();
+ const cut=PT()&&ativos().length>=8?8:G===4&&C.direct?1:G>1?2:ativos().length<4?2:4,S=SUM();
  $('rank').innerHTML=P.length?`<div class="${G>1?'two':''}">`+gs.map((g,i)=>`<div>${G>1?`<h3>Grupo ${GL[i]}</h3>`:''}<table><thead><tr><th>#</th><th>Jogador</th>${(S?['J',...(PT()?['V']:[]),'Saldo','Pontos']:['V','D','Quartos','Pontos']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,j)=>`<tr class="${j<cut?'up':''} ${j===cut-1&&g.length>cut?'cut':''}"><td><i>${j+1}</i></td><td>${esc(x.name)}</td>${S?`<td>${x.j}</td>${PT()?`<td>${x.qw}</td>`:''}<td>${sg(x.pd)}</td><td class="pt">${x.pf}</td>`:`<td>${x.w}</td><td>${x.l}</td><td>${sg(x.qd)}</td><td>${sg(x.pd)}</td>`}</tr>`).join('')}</tbody></table></div>`).join('')+`</div><p>${S?`${PT()?'J: jogos. V: vitórias. ':'J: jogos. '}Os ${cut} primeiros vão ao mata-mata.`:'V: vitórias. D: derrotas. Quartos e pontos: saldo. Os destacados vão à fase final.'}</p>`
   :`<p>${can?'Cadastre os jogadores na aba Organizar. Os jogos são montados sozinhos.':'Assim que o organizador cadastrar os jogadores, o ranking aparece aqui.'}</p>`;
  $('copy').hidden=!P.length;const open=l.filter(m=>!m.r&&m.a&&m.b),nx=open.slice(0,NC());
  $('next').innerHTML=nx.length?`<h2 style="margin-top:34px">Próximos jogos</h2><div class="ms">${nx.map(m=>box(m.k,m.a,m.b,null,where(m))).join('')}</div>`:'';
  if(who&&!P.some(p=>p.id===who))who='';
- $('who').innerHTML='<option value="">Todos os jogadores</option>'+[...P].sort((x,y)=>x.name.localeCompare(y.name,'pt')).map(p=>`<option value="${esc(p.id)}" ${p.id===who?'selected':''}>${esc(p.name)}</option>`).join('');
+ $('who').innerHTML='<option value="">Todos os jogadores</option>'+[...ativos()].sort((x,y)=>x.name.localeCompare(y.name,'pt')).map(p=>`<option value="${esc(p.id)}" ${p.id===who?'selected':''}>${esc(p.name)}</option>`).join('');
  const hs=[...new Set(all.map(m=>m.h))];
  $('info').textContent=`${NC()===1?'1 quadra':NC()+' quadras'}, ${PT()?`jogos até 12 pontos, cerca de ${MM()} minutos cada`:`${NQ()===1?'jogos de um quarto':`jogos de ${NQ()} quartos`} de ${QM()} minutos`}.`;
  $('games').innerHTML=all.length?hs.map(h=>[h,all.filter(m=>m.h===h&&(!who||m.a===who||m.b===who))]).filter(x=>x[1].length).map(([h,ms])=>`<div class="slot"><b>${h}</b><div class="ms">${ms.map(m=>box(m.k,m.a,m.b,m.r,`Quadra ${m.c}${m.t?', '+m.t.toLowerCase():''}`)).join('')}</div></div>`).join(''):'<p>Os jogos aparecem a partir de dois jogadores.</p>';
@@ -185,7 +208,7 @@ function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b
  for(const e of document.querySelectorAll('[data-m]'))e.hidden=(e.dataset.m==='pts')!==PT();
  $('groups').value=PT()?'pts':S?'sum':G+(G===4&&C.direct?'d':'');$('qmin').value=QM();$('mm').value=MM();$('courts').value=NC();if(document.activeElement!==$('start'))$('start').value=hm(0).replace('h',':');
  const lock=Object.keys(R).length>0;for(const i of['groups','draw','games_n','nq'])$(i).disabled=lock;$('addb').disabled=lock&&S;$('draw').hidden=G===1&&!S;$('draw').textContent=S?'Sortear jogos':'Sortear grupos';$('sumcfg').hidden=!S;$('games_n').value=C.games||4;$('nq').value=NQ();$('lock').hidden=!lock;
- if(!$('plist').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('plist').innerHTML=P.map(p=>`<div><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" aria-label="Nome do jogador">${G>1?`<select data-g="${esc(p.id)}" aria-label="Grupo" ${lock?'disabled':''}>${ls().map(x=>`<option ${x===p.g?'selected':''}>${x}</option>`).join('')}</select>`:''}<button data-x="${esc(p.id)}" ${lock&&S?'disabled':''}>Remover</button></div>`).join('');
+ if(!$('plist').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('plist').innerHTML=P.map(p=>`<div><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" aria-label="Nome do jogador">${G>1?`<select data-g="${esc(p.id)}" aria-label="Grupo" ${lock?'disabled':''}>${ls().map(x=>`<option ${x===p.g?'selected':''}>${x}</option>`).join('')}</select>`:''}${outs().includes(p.id)?`<button data-back="${esc(p.id)}">Ausente. Voltou?</button>`:lock&&S?`<button data-out="${esc(p.id)}">Não veio</button>`:`<button data-x="${esc(p.id)}">Remover</button>`}</div>`).join('');
  if(act&&document.activeElement?.id!==act)$(act)?.focus({preventScroll:true})}
 function say(t,u){$('msg').textContent=t;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},u?10000:5000)}
 $('who').onchange=e=>{who=e.target.value;render()};
@@ -205,7 +228,7 @@ $('add').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim()
  if(P.some(p=>p.name.toLowerCase()===name.toLowerCase()))return say('Já existe um jogador com esse nome.');
  const g=small(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
  $('name').value='';if(await save(()=>db.doc('players/'+id).set({name,g,t:Date.now()})))say(name+' entrou no torneio.');else $('name').value=name;$('name').focus()};
-async function draw(n){const o=P.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+async function draw(n){if(C.out?.length||C.extra?.length)await db.doc('config/main').set({...C,out:[],extra:[]});const o=P.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  for(let i=0;i<o.length;i++){const{id,...body}=o[i];await db.doc('players/'+id).set({...body,o:i,...(n>1?{g:GL[i%n]}:{})})}}
 $('groups').onchange=async e=>{const v=e.target.value,n=parseInt(v)||1,sm=v==='sum'||v==='pts',redo=sm&&!SUM()||n>1&&n!==G;if(await save(async()=>{if(redo)await draw(n);await db.doc('config/main').set({...C,groups:n,direct:v==='4d',sum:sm,pts:v==='pts',...(sm?{games:v==='pts'?6:4}:{})})}))say('Formato alterado.');else render()};
 const setc=o=>save(()=>db.doc('config/main').set({...C,...o})).then(ok=>ok?say('Grade atualizada.'):render());
@@ -216,7 +239,10 @@ $('draw').onclick=async()=>{const old=P;$('draw').disabled=true;if(await save(()
 $('plist').onchange=async e=>{const d=e.target.dataset,p=P.find(p=>p.id===(d.g||d.n));if(!p)return;const{id,...body}=p,v=e.target.value.trim();
  if(d.n&&(!v||P.some(x=>x!==p&&x.name.toLowerCase()===v.toLowerCase()))){e.target.value=p.name;return say('Nome vazio ou repetido.')}
  if(await save(()=>db.doc('players/'+id).set({...body,...(d.g?{g:v}:{name:v})})))say('Salvo.')};
-$('plist').onclick=e=>{const p=P.find(p=>p.id===e.target.dataset.x);if(!p)return;const{id,...body}=p,ref=db.doc('players/'+id);
+async function absent(id,on){const name=nm(id),old={...C};if(on&&Object.values(R).some(x=>x.a===id||x.b===id))return say(`${name} já tem placar lançado. Apague esse placar antes, ou lance 12 a 0 nos jogos que faltam.`);
+ const out=on?[...outs(),id]:outs().filter(x=>x!==id),extra=replacements(out);
+ if(await save(()=>db.doc('config/main').set({...C,out,extra})))say(on?`${name} saiu. Jogos de reposição: ${extra.length}.`:`${name} voltou ao torneio.`,()=>db.doc('config/main').set(old))}
+$('plist').onclick=e=>{const da=e.target.dataset;if(da.out)return absent(da.out,true);if(da.back)return absent(da.back,false);const p=P.find(p=>p.id===e.target.dataset.x);if(!p)return;const{id,...body}=p,ref=db.doc('players/'+id);
  save(()=>ref.delete()).then(ok=>ok&&say(p.name+' foi removido.',()=>ref.set(body)))};
 $('undo').onclick=async()=>{const u=undo;if(u&&await save(u))say('Desfeito.')};
 $('qs').innerHTML=[1,2,3,4].map(n=>`<div class="q"><span>Quarto ${n}</span>${['a','b'].map(s=>`<input id="q${n}${s}" type="number" inputmode="numeric" min="0" max="99" aria-label="Quarto ${n}, jogador ${s==='a'?1:2}">`).join('')}</div>`).join('');
