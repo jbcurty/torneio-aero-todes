@@ -45,7 +45,15 @@ td i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;fo
 td.pt{font-size:22px;font-weight:800;color:var(--clay)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 44px}
 @media(max-width:600px){th,td{padding:10px 4px}th{font-size:13px}td{font-size:16px}}
 </style>
-<section id="t-ranking"><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
+<style>
+#pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:18px}#pick label{font-weight:700}#pick select{flex:1 1 190px;font-weight:600}
+#mine{border:2px solid var(--clay);border-radius:10px;padding:16px;margin-bottom:26px}#mine h2{margin:0 0 12px;overflow-wrap:anywhere}#mine h3{margin:20px 0 4px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.st div{background:var(--pan);border-radius:8px;padding:8px 4px;text-align:center}.st b{display:block;font-size:24px;font-weight:800;line-height:1.2}.st small{font-size:13px}
+.nx{background:var(--fill);color:#fff;border-radius:8px;padding:12px 14px;margin-top:12px}.nx small,.nx p{color:#ffe3d6;margin:2px 0}.nx b{font-size:20px;overflow-wrap:anywhere}
+.ln{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.ln span{flex:1;overflow-wrap:anywhere;font-weight:600}.ln b{white-space:nowrap;font-size:18px}.ln em{font-style:normal;font-weight:700;font-size:14px;border-radius:4px;padding:2px 8px;background:var(--pan)}.ln em.v{background:var(--ball);color:var(--on)}
+td button{border:0;background:none;padding:0;min-height:32px;text-align:left;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}tr.me td{background:var(--pan)}
+</style>
+<section id="t-ranking"><div id="pick" hidden><label for="me">Ver meus jogos</label><select id="me"></select></div><div id="mine" hidden></div><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
 <style>
 .slots{display:grid;gap:22px}.slot{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px}.slot>b{font-size:22px;font-weight:800;font-stretch:75%;color:var(--clay);padding-top:6px}
 .ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
@@ -180,6 +188,7 @@ function basePlan(){const ms=(SUM()?[P]:grps()).flatMap((g,i)=>(SUM()?basePairs(
   const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}
  memo={k,v:best||[]};return memo.v}
 function koPlan(b){let i=0;const z=ST()+plan().length*slot();const o={};for(const p of['qf','sf','final']){const g=b.filter(x=>x.id.startsWith(p));g.forEach((x,n)=>o[x.id]={h:tm(z+(i+Math.floor(n/NC()))*kslot()),c:n%NC()+1});i+=Math.ceil(g.length/NC())}return{o,end:tm(z+i*kslot())}}
+let me='';try{me=localStorage.getItem('jogador')||''}catch{}
 let tab='ranking',who='',sel=null,ready=false,tt;
 const EDIT=['lancar','jogadores'];
 function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',EDIT.includes(tab));
@@ -197,15 +206,32 @@ function entry(m,first){const on=sel?.k===m.k,ids=esc(m.k);
  if(!PT())return`<div class="e ${first?'on':''}"><small>${where(m)}</small><div class="row" style="margin-top:4px"><b style="flex:1">${esc(nm(m.a))} x ${esc(nm(m.b))}</b><button class="main" id="l-${ids}" data-k="${ids}" data-a="${esc(m.a)}" data-b="${esc(m.b)}">${m.r?'Editar':'Lançar'}</button></div></div>`;
  const old=m.r&&score(m.k,m.a,m.r),lose=on&&sel.w?(sel.w===m.a?m.b:m.a):null,was=old?Math.min(old.x,old.y):-1;
  return`<div class="e ${on||first?'on':''}"><small>${where(m)}</small>${old?`<p style="margin:4px 0"><b>Corrigindo:</b> ${esc(nm(m.a))} ${old.x} x ${old.y} ${esc(nm(m.b))}. Toque em quem venceu e nos pontos certos do outro.</p>`:''}<div class="vs">${[m.a,m.b].map((p,i)=>`<button id="w-${ids}-${i}" data-k="${ids}" data-w="${esc(p)}" aria-pressed="${on&&sel.w===p}">${esc(nm(p))}</button>`).join('')}</div>${lose?`<p>${esc(nm(sel.w))} fez 12. Quantos pontos fez <b>${esc(nm(lose))}</b>?</p><div class="num">${[...Array(12).keys()].map(n=>`<button id="n-${ids}-${n}" data-k="${ids}" data-n="${n}" class="${n===was?'is':''}">${n}</button>`).join('')}</div>`:''}${on?`<div class="row"><button data-off="1">Cancelar</button>${m.r?`<button data-del="${ids}">Apagar placar</button>`:''}</div>`:''}</div>`}
+function pickMe(id){me=id;try{id?localStorage.setItem('jogador',id):localStorage.removeItem('jogador')}catch{}render()}
+$('me').onchange=e=>pickMe(e.target.value);
+$('rank').onclick=e=>{const id=e.target.closest('button')?.dataset.me;if(id){pickMe(id);$('pick').scrollIntoView({block:'center'})}};
+// Resumo de um jogador: posição, próximo jogo, resultados e quem falta enfrentar
+function mine(l,cut){const g=grps().find(g=>g.some(p=>p.id===me)),t=table(g),i=t.findIndex(x=>x.id===me),x=t[i],S=SUM(),ms=l.filter(m=>m.a===me||m.b===me),open=l.filter(m=>!m.r&&m.a&&m.b);
+ const opp=m=>m.a===me?m.b:m.a,todo=ms.filter(m=>!m.r),done=ms.filter(m=>m.r).reverse(),n=todo.find(m=>opp(m)),q=n?open.indexOf(n):0;
+ const line=m=>{const s=score(m.k,m.a,m.r),f=m.a===me,w=s.w&&(s.w==='a')===f;return`<div class="ln"><em class="${w?'v':''}">${s.w?w?'Venceu':'Perdeu':'Empate'}</em><span>${esc(nm(opp(m)))}${m.ko?` <small>${esc(m.t)}</small>`:''}</span><b>${f?s.x:s.y} x ${f?s.y:s.x}</b></div>`};
+ const st=S?[[i+1+'º','Posição'],[x.pf,'Pontos'],[x.j?`${x.qw} de ${x.j}`:'0',PT()?'Vitórias':'Quartos'],[sg(x.pd),'Saldo']]:[[i+1+'º','Posição'],[x.w,'Vitórias'],[x.l,'Derrotas'],[sg(x.pd),'Saldo']];
+ const lim=t[cut-1],out=t[cut];let sit='';if(S&&x.j&&lim)sit=i<cut?(out?`No momento, está entre os ${cut} classificados, ${x.pf===out.pf?'empatado em pontos com':`${x.pf-out.pf} ${x.pf-out.pf===1?'ponto':'pontos'} à frente de`} ${out.name}, o ${cut+1}º.`:''):`No momento, faltam ${lim.pf-x.pf} ${lim.pf-x.pf===1?'ponto':'pontos'} para alcançar ${lim.name}, o ${cut}º.`;
+ return`<h2>${esc(x.name)}</h2><div class="st">${st.map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>${sit?`<p>${esc(sit)}</p>`:''}`+
+ (n?`<div class="nx"><small>Próximo jogo${n.ko?', '+esc(n.t.toLowerCase()):''}</small><br><b>contra ${esc(nm(opp(n)))}</b><p>Previsto para ${n.h}, quadra ${n.c}. ${q===0?'É o próximo da fila.':q===1?'Há 1 jogo antes na fila.':`Há ${q} jogos antes na fila.`}</p></div>`:'')+
+ `<h3>Já jogou (${done.length})</h3>${done.length?done.map(line).join(''):'<p>Nenhum placar lançado ainda.</p>'}`+
+ (todo.length?`<h3>Falta jogar (${todo.length})</h3>${todo.map(m=>`<div class="ln"><span>${esc(opp(m)?nm(opp(m)):(m.a===me?m.lb:m.la)||'A definir')}${m.ko?` <small>${esc(m.t)}</small>`:''}</span><small>${m.h}, quadra ${m.c}</small></div>`).join('')}`:'')+
+ `<div class="row"><button id="unme">Fechar</button></div>`}
+$('mine').onclick=e=>{if(e.target.id==='unme')pickMe('')};
 function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b,end}=games(),f=b.find(g=>g.id==='final'),champ=f?.r&&f.r[outcome(f.r).win];
  const all=l.filter(m=>!m.ko),n=l.filter(m=>m.r).length;
  $('status').textContent=champ?`Campeão: ${nm(champ)}`:P.length?`${n} de ${l.length} jogos, término às ${end}`:'O torneio ainda não tem jogadores.';
  $('bar').firstChild.style.width=(l.length?100*n/l.length:0)+'%';show();
  const cut=PT()&&ativos().length>=8?8:G===4&&C.direct?1:G>1?2:ativos().length<4?2:4,S=SUM();
- $('rank').innerHTML=P.length?`<div class="${G>1?'two':''}">`+gs.map((g,i)=>`<div>${G>1?`<h3>Grupo ${GL[i]}</h3>`:''}<table><thead><tr><th>#</th><th>Jogador</th>${(S?['J',...(PT()?['V']:[]),'Saldo','Pontos']:['V','D','Quartos','Pontos']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,j)=>`<tr class="${j<cut?'up':''} ${j===cut-1&&g.length>cut?'cut':''}"><td><i>${j+1}</i></td><td>${esc(x.name)}</td>${S?`<td>${x.j}</td>${PT()?`<td>${x.qw}</td>`:''}<td>${sg(x.pd)}</td><td class="pt">${x.pf}</td>`:`<td>${x.w}</td><td>${x.l}</td><td>${sg(x.qd)}</td><td>${sg(x.pd)}</td>`}</tr>`).join('')}</tbody></table></div>`).join('')+`</div><p>${S?`${PT()?'J: jogos. V: vitórias. ':'J: jogos. '}Os ${cut} primeiros vão ao mata-mata.`:'V: vitórias. D: derrotas. Quartos e pontos: saldo. Os destacados vão à fase final.'}</p>`
+ $('rank').innerHTML=P.length?`<div class="${G>1?'two':''}">`+gs.map((g,i)=>`<div>${G>1?`<h3>Grupo ${GL[i]}</h3>`:''}<table><thead><tr><th>#</th><th>Jogador</th>${(S?['J',...(PT()?['V']:[]),'Saldo','Pontos']:['V','D','Quartos','Pontos']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,j)=>`<tr class="${j<cut?'up':''} ${j===cut-1&&g.length>cut?'cut':''} ${x.id===me?'me':''}"><td><i>${j+1}</i></td><td><button id="me-${esc(x.id)}" data-me="${esc(x.id)}">${esc(x.name)}</button></td>${S?`<td>${x.j}</td>${PT()?`<td>${x.qw}</td>`:''}<td>${sg(x.pd)}</td><td class="pt">${x.pf}</td>`:`<td>${x.w}</td><td>${x.l}</td><td>${sg(x.qd)}</td><td>${sg(x.pd)}</td>`}</tr>`).join('')}</tbody></table></div>`).join('')+`</div><p>${S?`${PT()?'J: jogos. V: vitórias. ':'J: jogos. '}Os ${cut} primeiros vão ao mata-mata. Toque em um nome para ver os jogos dele.`:'V: vitórias. D: derrotas. Quartos e pontos: saldo. Os destacados vão à fase final.'}</p>`
   :`<p>${can?'Cadastre os jogadores na aba Organizar. Os jogos são montados sozinhos.':'Assim que o organizador cadastrar os jogadores, o ranking aparece aqui.'}</p>`;
  $('copy').hidden=!P.length;const open=l.filter(m=>!m.r&&m.a&&m.b),nx=open.slice(0,NC());
  $('next').innerHTML=nx.length?`<h2 style="margin-top:34px">Próximos jogos</h2><div class="ms">${nx.map(m=>box(m.k,m.a,m.b,null,where(m))).join('')}</div>`:'';
+ const has=ativos().some(p=>p.id===me);$('pick').hidden=!P.length;$('me').innerHTML='<option value="">Escolha seu nome</option>'+[...ativos()].sort((x,y)=>x.name.localeCompare(y.name,'pt')).map(p=>`<option value="${esc(p.id)}" ${p.id===me?'selected':''}>${esc(p.name)}</option>`).join('');
+ $('mine').hidden=!has;$('mine').innerHTML=has?mine(l,cut):'';
  if(who&&!P.some(p=>p.id===who))who='';
  $('who').innerHTML='<option value="">Todos os jogadores</option>'+[...ativos()].sort((x,y)=>x.name.localeCompare(y.name,'pt')).map(p=>`<option value="${esc(p.id)}" ${p.id===who?'selected':''}>${esc(p.name)}</option>`).join('');
  const hs=[...new Set(all.map(m=>m.h))];
