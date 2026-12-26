@@ -67,7 +67,7 @@ details{margin:12px 0 18px}summary{cursor:pointer;font-weight:700;font-size:17px
 <section id="t-jogadores" hidden><h2>Jogadores</h2>
 <form class="row" id="add"><input id="name" maxlength="30" required placeholder="Nome do jogador" aria-label="Nome do jogador"><button class="main" id="addb">Adicionar</button></form><div id="plist"></div>
 <h2 style="margin-top:36px">Formato</h2>
-<div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados. Para tirar quem faltou, use “Não veio”: os adversários ganham jogos de reposição.</p>
+<div class="row" style="margin-top:18px"><label for="groups">Formato</label><select id="groups"><option value="pts">Ranking geral, jogos até 12 pontos, top 8</option><option value="sum">Ranking geral, quartos cronometrados, top 4</option><option value="1">Grupo único, todos contra todos</option><option value="2">Dois grupos, com semifinais</option><option value="4d">Quatro grupos, 1º vai à semifinal</option><option value="4">Quatro grupos, com quartas</option></select><button id="draw">Sortear grupos</button></div><div class="row" id="sumcfg" style="margin-top:12px" hidden><label for="games_n">Jogos por pessoa</label><select id="games_n"><option>4</option><option>6</option><option value="99">Todos contra todos</option></select><label for="mm" data-m="pts">Minutos por jogo</label><select id="mm" data-m="pts"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><label for="nq" data-m="uts">Quartos por jogo</label><select id="nq" data-m="uts"><option>1</option><option>2</option><option>4</option></select></div><div class="row" style="margin-top:12px"><label for="start">Início</label><input type="time" id="start"><label for="courts">Quadras</label><select id="courts"><option>1</option><option>2</option><option>3</option><option>4</option></select><label for="qmin" data-m="uts">Minutos por quarto</label><select id="qmin" data-m="uts"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><p data-m="pts" hidden>A grade reserva mais 3 minutos por jogo para a troca de jogadores.</p><p data-m="uts">Cada jogo reserva 1 minuto entre quartos e 3 para a troca de jogadores.</p><div class="row" style="margin-top:12px"><button id="more" hidden></button></div><p id="lock" hidden>Com placar lançado, formato e sorteio ficam travados. Para tirar quem faltou, use “Não veio”: os adversários ganham jogos de reposição.</p>
 <h2 style="margin-top:36px">Cópia de segurança</h2><p>A cópia guarda jogadores, sorteio, formato e placares. Só é possível restaurar com a lista de jogadores vazia.</p><div class="row"><button id="exp">Baixar cópia</button><button id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json" hidden></div></section>
 <section id="t-regras" hidden><h2>Regras</h2>
 <style>.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 44px}.cols h3{margin-top:20px}</style>
@@ -105,8 +105,12 @@ function basePairs(ps){const k=C.games||4,n=ps.length;if(k>=n-1)return rounds(ps
 // Ausentes (C.out): os jogos deles saem e C.extra guarda as reposições, como "idA_idB".
 const outs=()=>SUM()?C.out||[]:[],ativos=()=>{const o=outs();return o.length?P.filter(p=>!o.includes(p.id)):P};
 const kept=o=>basePairs(P).filter(m=>!m.some(x=>o.includes(x)));
-function pairs(ps){if(!SUM())return rounds(ps).flat();const o=outs();if(!o.length)return basePairs(P);
+function corePairs(ps){if(!SUM())return rounds(ps).flat();const o=outs();if(!o.length)return basePairs(P);
  return[...kept(o),...(C.extra||[]).map(k=>k.split('_')).filter(m=>m.every(x=>P.some(p=>p.id===x)&&!o.includes(x)))]}
+// Todos contra todos: soma à grade atual os confrontos que ainda não existem nela.
+const MORE=()=>PT()&&C.more!==false;
+function rest(){const h=new Set(corePairs(ativos()).map(m=>key(...m)));return rounds(ativos()).flat().filter(m=>!h.has(key(...m)))}
+function pairs(ps){return MORE()?[...corePairs(ps),...rest()]:corePairs(ps)}
 // Repõe jogos entre quem ficou com menos partidas, sem repetir confronto. Preserva reposições já jogadas.
 function replacements(o){const base=kept(o),used=new Set(base.map(m=>key(...m))),keep=(C.extra||[]).filter(k=>R[k]&&!used.has(k)&&!k.split('_').some(x=>o.includes(x)));
  keep.forEach(k=>used.add(k));const need={};for(const p of P)if(!o.includes(p.id))need[p.id]=C.games||4;
@@ -146,15 +150,25 @@ const tm=m=>{return String(Math.floor(m/60)%24).padStart(2,'0')+'h'+String(m%60)
 let memo={};
 // Grade: sorteios com semente fixa, para todos verem a mesma. Prioriza menos horários e depois menos jogos seguidos.
 // Com ausentes, a grade mantém a ordem original e adianta os jogos para ocupar as quadras vagas.
-function plan(){const base=basePlan(),o=outs();if(!o.length)return base;const flat=base.flat(),free=[],nc=NC();let l=[];
- flat.forEach((m,i)=>o.includes(m.a)||o.includes(m.b)?free.push(i):l.push([i,m]));const ok=new Set(pairs(ativos()).map(m=>key(...m))),ex=[...ok].filter(k=>!l.some(x=>key(x[1].a,x[1].b)===k));
+let memo2={};
+function plan(){const core=corePlan();if(!MORE())return core;const nc=NC(),ms=rest().map(([a,b])=>({a,b,g:0})),k=nc+'|'+core.flat().map(m=>key(m.a,m.b)).join()+'|'+ms.map(m=>key(m.a,m.b)).join();
+ if(memo2.k===k)return memo2.v;let seed=11,best=core,bs=1e9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let t=0;t<400;t++){const out=core.map(x=>[...x]),cnt={};for(const m of ms)for(const x of[m.a,m.b])cnt[x]=(cnt[x]||0)+1;let l=ms.map(m=>[rnd(),m]),c=0;
+  const set=i=>new Set((out[i]||[]).flatMap(m=>[m.a,m.b]));let i=out.length?out.length-1:0;
+  while(l.length){const row=out[i]||(out[i]=[]),prev=i?set(i-1):new Set(),busy=set(i);
+   while(row.length<nc){let p=null,ps=-1e9;for(const x of l){const m=x[1];if(busy.has(m.a)||busy.has(m.b))continue;const v=cnt[m.a]+cnt[m.b]-3*(prev.has(m.a)+prev.has(m.b))+x[0];if(v>ps){ps=v;p=x}}
+    if(!p)break;l=l.filter(x=>x!==p);row.push(p[1]);for(const x of[p[1].a,p[1].b]){busy.add(x);cnt[x]--;if(prev.has(x))c++}}i++}
+  const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}
+ memo2={k,v:best};return best}
+function corePlan(){const base=basePlan(),o=outs();if(!o.length)return base;const flat=base.flat(),free=[],nc=NC();let l=[];
+ flat.forEach((m,i)=>o.includes(m.a)||o.includes(m.b)?free.push(i):l.push([i,m]));const ok=new Set(corePairs(ativos()).map(m=>key(...m))),ex=[...ok].filter(k=>!l.some(x=>key(x[1].a,x[1].b)===k));
  ex.forEach((k,i)=>{const[a,b]=k.split('_');l.push([(free[Math.max(0,free.length-ex.length)+i]??flat.length)+.5,{a,b,g:0}])});l.sort((x,y)=>x[0]-y[0]);
  let best=null,bs=1e9;const all=l;for(let w=0;w<=12;w++){l=all;const cnt={};for(const[,m]of l){cnt[m.a]=(cnt[m.a]||0)+1;cnt[m.b]=(cnt[m.b]||0)+1}
  const out=[];let prev=new Set(),c=0;while(l.length){const pri=x=>x[0]-w*(cnt[x[1].a]+cnt[x[1].b]);l=[...l].sort((x,y)=>pri(x)-pri(y)||x[0]-y[0]);const row=[],busy=new Set(),has=(m,s)=>s.has(m.a)||s.has(m.b);
   while(row.length<nc){const x=l.find(x=>!has(x[1],busy)&&!has(x[1],prev))||l.find(x=>!has(x[1],busy));if(!x)break;l=l.filter(y=>y!==x);row.push(x[1]);busy.add(x[1].a).add(x[1].b)}
   for(const p of busy){if(prev.has(p))c++;cnt[p]--}out.push(row);prev=busy}
  const sc=out.length*100+c;if(sc<bs){bs=sc;best=out}}return best}
-function basePlan(){const ms=(SUM()?[P]:grps()).flatMap((g,i)=>(SUM()?basePairs(g):pairs(g)).map(([a,b])=>({a,b,g:i}))),nc=NC(),k=nc+'|'+ms.map(m=>key(m.a,m.b)).join();
+function basePlan(){const ms=(SUM()?[P]:grps()).flatMap((g,i)=>(SUM()?basePairs(g):corePairs(g)).map(([a,b])=>({a,b,g:i}))),nc=NC(),k=nc+'|'+ms.map(m=>key(m.a,m.b)).join();
  if(memo.k===k)return memo.v;let seed=7,best=null,bs=1e9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  for(let t=0;t<(ms.length>40?150:1500);t++){let left=ms.map(m=>[rnd(),m]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);const out=[],last={},cnt={};let c=0;
   for(const m of ms){cnt[m.a]=(cnt[m.a]||0)+1;cnt[m.b]=(cnt[m.b]||0)+1}
@@ -207,7 +221,7 @@ function render(){ready=true;const act=document.activeElement?.id,gs=grps(),{l,b
  $('qm').textContent=QM();for(const e of document.querySelectorAll('[data-s]'))e.hidden=(e.dataset.s==='1')!==S;$('nqt').textContent=NQ()===1?'Cada jogo tem um quarto':`Todos os ${NQ()} quartos são jogados até o fim`;
  for(const e of document.querySelectorAll('[data-m]'))e.hidden=(e.dataset.m==='pts')!==PT();
  $('groups').value=PT()?'pts':S?'sum':G+(G===4&&C.direct?'d':'');$('qmin').value=QM();$('mm').value=MM();$('courts').value=NC();if(document.activeElement!==$('start'))$('start').value=hm(0).replace('h',':');
- const lock=Object.keys(R).length>0;for(const i of['groups','draw','games_n','nq'])$(i).disabled=lock;$('addb').disabled=lock&&S;$('draw').hidden=G===1&&!S;$('draw').textContent=S?'Sortear jogos':'Sortear grupos';$('sumcfg').hidden=!S;$('games_n').value=C.games||4;$('nq').value=NQ();$('lock').hidden=!lock;
+ const lock=Object.keys(R).length>0;for(const i of['groups','draw','games_n','nq'])$(i).disabled=lock;$('addb').disabled=lock&&S;$('draw').hidden=G===1&&!S;$('draw').textContent=S?'Sortear jogos':'Sortear grupos';$('sumcfg').hidden=!S;$('games_n').value=MORE()?99:C.games||4;$('more').hidden=!PT()||!lock;$('more').textContent=MORE()?`Voltar a ${C.games||4} jogos por pessoa`:'Mudar para todos contra todos';$('nq').value=NQ();$('lock').hidden=!lock;
  if(!$('plist').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('plist').innerHTML=P.map(p=>`<div><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" aria-label="Nome do jogador">${G>1?`<select data-g="${esc(p.id)}" aria-label="Grupo" ${lock?'disabled':''}>${ls().map(x=>`<option ${x===p.g?'selected':''}>${x}</option>`).join('')}</select>`:''}${outs().includes(p.id)?`<button data-back="${esc(p.id)}">Ausente. Voltou?</button>`:lock&&S?`<button data-out="${esc(p.id)}">Não veio</button>`:`<button data-x="${esc(p.id)}">Remover</button>`}</div>`).join('');
  if(act&&document.activeElement?.id!==act)$(act)?.focus({preventScroll:true})}
 function say(t,u){$('msg').textContent=t;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},u?10000:5000)}
@@ -232,7 +246,7 @@ async function draw(n){if(C.out?.length||C.extra?.length)await db.doc('config/ma
  for(let i=0;i<o.length;i++){const{id,...body}=o[i];await db.doc('players/'+id).set({...body,o:i,...(n>1?{g:GL[i%n]}:{})})}}
 $('groups').onchange=async e=>{const v=e.target.value,n=parseInt(v)||1,sm=v==='sum'||v==='pts',redo=sm&&!SUM()||n>1&&n!==G;if(await save(async()=>{if(redo)await draw(n);await db.doc('config/main').set({...C,groups:n,direct:v==='4d',sum:sm,pts:v==='pts',...(sm?{games:v==='pts'?6:4}:{})})}))say('Formato alterado.');else render()};
 const setc=o=>save(()=>db.doc('config/main').set({...C,...o})).then(ok=>ok?say('Grade atualizada.'):render());
-$('games_n').onchange=e=>setc({games:+e.target.value});$('nq').onchange=e=>setc({nq:+e.target.value});
+$('games_n').onchange=e=>setc(+e.target.value===99?{games:C.games>12?6:C.games,more:true}:{games:+e.target.value,more:false});$('more').onclick=()=>setc({more:!MORE()});$('nq').onchange=e=>setc({nq:+e.target.value});
 $('mm').onchange=e=>setc({mm:+e.target.value});$('qmin').onchange=e=>setc({q:+e.target.value});$('courts').onchange=e=>setc({courts:+e.target.value});
 $('start').onchange=e=>{const[h,m]=e.target.value.split(':').map(Number);if(e.target.value)setc({start:h*60+m})};
 $('draw').onclick=async()=>{const old=P;$('draw').disabled=true;if(await save(()=>draw(G)))say('Sorteio feito.',async()=>{for(const{id,...b}of old)await db.doc('players/'+id).set(b)});render()};
