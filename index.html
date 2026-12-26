@@ -4,6 +4,7 @@
 <title>Torneio Aero Todes</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Ranking, jogos e mata-mata do Torneio Aero Todes.">
+<meta property="og:title" content="Torneio Aero Todes"><meta property="og:description" content="Ranking, jogos e mata-mata da primeira edição."><meta property="og:type" content="website"><meta property="og:url" content="https://torneio.curtytech.com.br/"><meta property="og:image" content="https://torneio.curtytech.com.br/turma.jpg"><meta property="og:image:width" content="720"><meta property="og:image:height" content="480">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d100b);--ink:light-dark(#2a1510,#fbeee8);--soft:light-dark(#6f4b3e,#d3b3a6);--line:light-dark(#e6d3ca,#4a2d22);--pan:light-dark(#f8ece6,#2c1811);--clay:light-dark(#a8441f,#f09a73);--fill:#a8441f;--wall:#561f10;--ball:#dff04a;--on:#2a1510}
@@ -21,7 +22,7 @@ button{cursor:pointer;font-weight:600}.main{background:var(--fill);color:#fff;bo
 </style></head><body>
 <style>
 header{position:relative;background:var(--wall);color:#fff;height:clamp(260px,34vw,340px);overflow:hidden;padding-top:26px}
-header svg{position:absolute;left:0;bottom:0;width:100%;height:72%}header>div{position:relative}.mini header{height:128px}.mini header svg{display:none}@media(max-width:600px){header{height:270px;padding-top:20px}header svg{height:58%}nav a{padding-inline:11px}}
+header svg{position:absolute;left:0;bottom:0;width:100%;height:72%}header>div{position:relative}.mini header{height:148px}.mini header svg{display:none}@media(max-width:600px){header{height:270px;padding-top:20px}.mini header{height:128px}header svg{height:58%}nav a{padding-inline:11px}}
 h1{font-size:clamp(38px,8vw,52px)}#status{color:#fff;margin:6px 0 10px;font-weight:600}
 #bar{height:6px;width:min(100%,320px);background:#ffffff38;border-radius:3px}#bar i{display:block;height:100%;width:0;background:var(--ball);border-radius:3px}
 nav{position:sticky;top:0;z-index:2;background:var(--fill);display:flex;overflow-x:auto;scrollbar-width:none}
@@ -53,7 +54,10 @@ td.pt{font-size:22px;font-weight:800;color:var(--clay)}.two{display:grid;grid-te
 .ln{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.ln span{flex:1;overflow-wrap:anywhere;font-weight:600}.ln b{white-space:nowrap;font-size:18px}.ln em{font-style:normal;font-weight:700;font-size:14px;border-radius:4px;padding:2px 8px;background:var(--pan)}.ln em.v{background:var(--ball);color:var(--on)}
 td button{border:0;background:none;padding:0;min-height:32px;text-align:left;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}tr.me td{background:var(--pan)}
 </style>
-<section id="t-ranking"><div id="pick" hidden><label for="me">Ver meus jogos</label><select id="me"></select></div><div id="mine" hidden></div><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
+<style>
+#turma{margin:-26px calc(50% - 50vw) 22px;background:var(--wall);color:#fff}#turma img{display:block;width:100%;max-width:720px;height:auto;margin:auto}#turma figcaption{max-width:720px;margin:auto;padding:9px 16px 11px;font-size:14px;font-weight:600}
+</style>
+<section id="t-ranking"><figure id="turma"><img src="turma.jpg" width="720" height="480" alt="Dez participantes do torneio posam juntos na beira da quadra de saibro, em dia de sol."><figcaption>A turma da primeira edição, 26 de dezembro de 2026</figcaption></figure><div id="pick" hidden><label for="me">Ver meus jogos</label><select id="me"></select></div><div id="mine" hidden></div><div id="rank"></div><div class="row"><button class="main" id="copy" hidden>Copiar ranking para o WhatsApp</button></div><div id="next"></div></section>
 <style>
 .slots{display:grid;gap:22px}.slot{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px}.slot>b{font-size:22px;font-weight:800;font-stretch:75%;color:var(--clay);padding-top:6px}
 .ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
@@ -194,7 +198,7 @@ function koPlan(b){let i=0;const z=ST()+plan().length*slot();const o={};for(cons
 let me='';try{me=localStorage.getItem('jogador')||''}catch{}
 let tab='ranking',who='',sel=null,ready=false,tt;
 const EDIT=['lancar','jogadores'];
-function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',EDIT.includes(tab));
+function show(){const h=location.hash.slice(1);tab=$('t-'+h)&&(can||!EDIT.includes(h))?h:'ranking';document.body.classList.toggle('mini',tab==='ranking'||EDIT.includes(tab));
  for(const a of $('nav').children){const k=a.hash.slice(1);a.hidden=EDIT.includes(k)&&!can;$('t-'+k).hidden=k!==tab;if(k===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 addEventListener('hashchange',()=>{show();const n=$('nav');if(scrollY>n.offsetTop)scrollTo(0,n.previousElementSibling.offsetHeight);n.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})});
 // Placar na ordem pedida (a, b), qualquer que seja a ordem em que foi salvo
